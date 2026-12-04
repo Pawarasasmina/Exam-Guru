@@ -21,3 +21,7 @@ Base URL: `/api/v1`. JSON errors use `{error}`; input errors also include safe `
 Lists return items, total, page and pages; default limit 12, maximum 50. Admin lists also support status and category-parent filtering. Missing Sinhala content falls back to English. Archive through status; deletion is unavailable until dependency/history guards exist.
 
 Unauthenticated requests receive 401; forbidden roles/origins 403; invalid bodies 400; conflicting slugs 409; unknown endpoints 404. Media, paper, guest, attempt, result, review, ranking, moderation and settings APIs are not implemented yet.
+
+## Paper draft management
+
+GET/POST `/admin/papers` and PUT `/admin/papers/:id` require Super Admin or Content Manager. Lists support search/status/examination/category and existing pagination. Payload includes localized title/description, slug, examination, category, language (en/si), durationMinutes (1–1440), optional year (1900–2200), coverImage, displayOrder and status (draft/archived only). Category must belong to the selected examination; parents are immutable on edit. No public paper or publication endpoint exists yet.

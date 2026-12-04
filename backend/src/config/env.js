@@ -13,7 +13,9 @@ const schema = z.object({
     .string()
     .regex(/^\d+[smhd]$/, "Use a duration such as 1d or 12h")
     .default("1d"),
-  GUEST_SESSION_SECRET: z.string().min(32, "Must contain at least 32 characters"),
+  GUEST_SESSION_SECRET: z
+    .string()
+    .min(32, "Must contain at least 32 characters"),
   FRONTEND_URL: z.url().default("http://localhost:5173"),
 });
 export function parseEnv(input) {

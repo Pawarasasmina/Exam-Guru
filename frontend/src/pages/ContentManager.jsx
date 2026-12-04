@@ -1,4 +1,14 @@
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  Plus,
+  Layers3,
+  FolderOpen,
+  Files,
+  Search,
+  CheckCircle2,
+} from "lucide-react";
+import { useAdminCopy } from "../locales/admin";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api, errorMessage } from "../services/api";
@@ -14,33 +24,91 @@ const empty = () => ({
   displayOrder: 0,
   status: "draft",
 });
-export default function ContentManager() {
+export default function ContentManager({ kind = "examinations" }) {
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
   const client = useQueryClient();
-  const [kind, setKind] = useState("examinations");
+  const { copy } = useAdminCopy();
+  const [params, setParams] = useSearchParams();
+  const isPaper = kind === "papers";
+  const isType = kind === "examinations";
+  const labelKey = isType ? "examTypes" : isPaper ? "papers" : "categories";
+  const actionKey = isType
+    ? "createType"
+    : isPaper
+      ? "createPaper"
+      : "createCategory";
+  const Icon = isType ? Layers3 : isPaper ? Files : FolderOpen;
+  const [status, setStatus] = useState("");
+  const [parentFilter, setParentFilter] = useState(
+    params.get("examination") || "",
+  );
+  const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [draft, setDraft] = useState(empty);
+  const [draft, setDraft] = useState(() =>
+    isType
+      ? empty()
+      : {
+          title: { en: "", si: "" },
+          slug: "",
+          description: { en: "", si: "" },
+          coverImage: "",
+          displayOrder: 0,
+          status: "draft",
+          examination: params.get("examination") || "",
+          ...(isPaper
+            ? {
+                category: params.get("category") || "",
+                language: "en",
+                durationMinutes: 60,
+                year: null,
+              }
+            : { icon: "book" }),
+        },
+  );
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(params.get("create") === "1");
   const [validation, setValidation] = useState("");
   const content = useQuery({
-    queryKey: ["admin-content", kind, page, query],
+    queryKey: ["admin-content", kind, page, query, status, parentFilter],
     queryFn: async () =>
-      (await api.get(`/admin/${kind}`, { params: { page, search: query } }))
-        .data,
+      (
+        await api.get(`/admin/${kind}`, {
+          params: {
+            page,
+            search: query,
+            ...(status ? { status } : {}),
+            ...(!isType && parentFilter ? { examination: parentFilter } : {}),
+          },
+        })
+      ).data,
   });
   // The parent selector uses the same paginated API with a title search; it never silently truncates the catalog.
   const [parentSearch, setParentSearch] = useState("");
   const parents = useQuery({
     queryKey: ["parent-exams", parentSearch],
-    enabled: kind === "categories",
+    enabled: !isType,
     queryFn: async () =>
       (
         await api.get("/admin/examinations", {
           params: { limit: 50, search: parentSearch },
+        })
+      ).data,
+  });
+  const [categorySearch, setCategorySearch] = useState("");
+  const paperCategories = useQuery({
+    queryKey: ["paper-parent-categories", draft.examination, categorySearch],
+    enabled: isPaper && formOpen && !!draft.examination,
+    queryFn: async () =>
+      (
+        await api.get("/admin/categories", {
+          params: {
+            examination: draft.examination,
+            search: categorySearch,
+            limit: 50,
+          },
         })
       ).data,
   });
@@ -53,11 +121,18 @@ export default function ContentManager() {
       client.invalidateQueries({ queryKey: ["admin-content"] });
       client.invalidateQueries({ queryKey: ["parent-exams"] });
       client.invalidateQueries({ queryKey: ["discovery"] });
+      client.invalidateQueries({ queryKey: ["admin-library"] });
+      client.invalidateQueries({ queryKey: ["paper-parent-categories"] });
       setFormOpen(false);
+      setSaved(true);
+      setParams(parentFilter ? { examination: parentFilter } : {}, {
+        replace: true,
+      });
     },
   });
   function begin(item) {
     save.reset();
+    setSaved(false);
     setValidation("");
     setEditing(item?._id || null);
     if (item) {
@@ -76,7 +151,17 @@ export default function ContentManager() {
               languages: item.languages,
               featured: item.featured,
             }
-          : { examination: item.examination, icon: item.icon }),
+          : {
+              examination: item.examination,
+              ...(isPaper
+                ? {
+                    category: item.category,
+                    language: item.language,
+                    durationMinutes: item.durationMinutes,
+                    year: item.year,
+                  }
+                : { icon: item.icon }),
+            }),
       });
     } else
       setDraft(
@@ -89,8 +174,15 @@ export default function ContentManager() {
               coverImage: "",
               displayOrder: 0,
               status: "draft",
-              examination: "",
-              icon: "book",
+              examination: parentFilter,
+              ...(isPaper
+                ? {
+                    category: "",
+                    language: "en",
+                    durationMinutes: 60,
+                    year: null,
+                  }
+                : { icon: "book" }),
             },
       );
     setFormOpen(true);
@@ -100,8 +192,12 @@ export default function ContentManager() {
       window.confirm(
         si ? "සුරැකිය නොහැකි වෙනස්කම් ඉවත දමන්නද?" : "Discard unsaved changes?",
       )
-    )
+    ) {
       setFormOpen(false);
+      setParams(parentFilter ? { examination: parentFilter } : {}, {
+        replace: true,
+      });
+    }
   }
   function localizedField(key, label) {
     return (
@@ -142,38 +238,40 @@ export default function ContentManager() {
     );
   }
   return (
-    <section className="manager">
-      <div className="manager-heading">
-        <h2>{si ? "අන්තර්ගත කළමනාකරණය" : "Content management"}</h2>
+    <section className="manager workspace-manager">
+      <div className="workspace-heading">
+        <div>
+          <p className="eyebrow">{copy("management")}</p>
+          <h1>{copy(labelKey)}</h1>
+          <p>
+            {copy(
+              isType
+                ? "typesIntro"
+                : isPaper
+                  ? "papersIntro"
+                  : "categoriesIntro",
+            )}
+          </p>
+        </div>
         {!formOpen && (
           <Button onClick={() => begin(null)}>
-            {si
-              ? "නව අන්තර්ගතය"
-              : `Create ${kind === "examinations" ? "examination" : "category"}`}
+            <Plus size={17} />
+            {copy(actionKey)}
           </Button>
         )}
       </div>
-      <div className="tabs" role="group" aria-label="Content type">
-        {["examinations", "categories"].map((value) => (
-          <button
-            key={value}
-            aria-pressed={kind === value}
-            disabled={formOpen}
-            onClick={() => {
-              setKind(value);
-              setPage(1);
-            }}
-          >
-            {value === "examinations"
-              ? si
-                ? "විභාග"
-                : "Examinations"
-              : si
-                ? "කාණ්ඩ"
-                : "Categories"}
-          </button>
-        ))}
-      </div>
+      {isPaper && (
+        <div className="admin-notice">
+          <Files size={21} />
+          <p>{copy("draftNotice")}</p>
+        </div>
+      )}
+      {saved && (
+        <div className="save-success" role="status">
+          <CheckCircle2 size={18} />
+          {si ? "වෙනස්කම් සුරකින ලදී." : "Changes saved successfully."}
+        </div>
+      )}
       {formOpen ? (
         <form
           className="content-form"
@@ -195,34 +293,38 @@ export default function ContentManager() {
                 ? "නව අන්තර්ගතය"
                 : "New content"}
           </h3>
-          {kind === "categories" && (
+          {!isType && (
             <>
               <label>
-                {si ? "මව් විභාගය සොයන්න" : "Find parent examination"}
+                {si ? "විභාග වර්ගය සොයන්න" : "Find exam type"}
                 <input
                   value={parentSearch}
                   onChange={(e) => setParentSearch(e.target.value)}
                 />
               </label>
-              <label>
-                {si ? "විභාගය" : "Examination"}
+              <label htmlFor="exam-type-parent">
+                {copy("typeStep")}
                 <select
+                  id="exam-type-parent"
+                  aria-label={copy("typeStep")}
                   required
                   disabled={!!editing}
                   value={draft.examination}
                   onChange={(e) =>
-                    setDraft({ ...draft, examination: e.target.value })
+                    setDraft({
+                      ...draft,
+                      examination: e.target.value,
+                      ...(isPaper ? { category: "" } : {}),
+                    })
                   }
                 >
-                  <option value="">
-                    {si ? "තෝරන්න" : "Select examination"}
-                  </option>
-                  {editing &&
+                  <option value="">{si ? "තෝරන්න" : "Select exam type"}</option>
+                  {draft.examination &&
                     !parents.data?.items.some(
                       (i) => i._id === draft.examination,
                     ) && (
                       <option value={draft.examination}>
-                        {draft.examination}
+                        {copy("selectedType")}
                       </option>
                     )}
                   {parents.data?.items.map((exam) => (
@@ -240,6 +342,77 @@ export default function ContentManager() {
               {parents.data?.total > 50 && (
                 <p className="status-note">
                   Refine the parent search to find other examinations.
+                </p>
+              )}
+              {parents.data?.total === 0 && !parentSearch && (
+                <p className="status-note">
+                  {copy("noTypes")}{" "}
+                  <Link to="/admin/exam-types?create=1">
+                    {copy("createType")}
+                  </Link>
+                </p>
+              )}
+            </>
+          )}
+          {isPaper && (
+            <>
+              <label>
+                {si ? "කාණ්ඩය සොයන්න" : "Find paper category"}
+                <input
+                  disabled={!draft.examination || !!editing}
+                  value={categorySearch}
+                  onChange={(e) => setCategorySearch(e.target.value)}
+                />
+              </label>
+              <label htmlFor="paper-category-parent">
+                {copy("categoryStep")}
+              </label>
+              <select
+                id="paper-category-parent"
+                required
+                disabled={
+                  !draft.examination ||
+                  !!editing ||
+                  paperCategories.isPending ||
+                  paperCategories.isError
+                }
+                value={draft.category}
+                onChange={(e) =>
+                  setDraft({ ...draft, category: e.target.value })
+                }
+              >
+                <option value="">
+                  {si ? "කාණ්ඩයක් තෝරන්න" : "Select paper category"}
+                </option>
+                {editing &&
+                  !paperCategories.data?.items.some(
+                    (item) => item._id === draft.category,
+                  ) && <option value={draft.category}>{draft.category}</option>}
+                {paperCategories.data?.items.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.title[i18n.language] || item.title.en}
+                  </option>
+                ))}
+              </select>
+              {paperCategories.isError && (
+                <p className="error" role="alert">
+                  {errorMessage(paperCategories.error)}
+                </p>
+              )}
+              {paperCategories.data?.total > 50 && (
+                <p className="status-note">
+                  {si
+                    ? "තවත් කාණ්ඩ සඳහා සෙවුම සීමා කරන්න."
+                    : "Refine your category search to find other categories."}
+                </p>
+              )}
+              {draft.examination && paperCategories.data?.total === 0 && (
+                <p className="status-note">
+                  <Link
+                    to={`/admin/categories?create=1&examination=${draft.examination}`}
+                  >
+                    {copy("createCategory")}
+                  </Link>
                 </p>
               )}
             </>
@@ -280,7 +453,7 @@ export default function ContentManager() {
                 onChange={(e) => setDraft({ ...draft, status: e.target.value })}
               >
                 <option value="draft">Draft</option>
-                <option value="published">Published</option>
+                {!isPaper && <option value="published">Published</option>}
                 <option value="archived">Archived</option>
               </select>
             </label>
@@ -297,6 +470,53 @@ export default function ContentManager() {
               />
             </label>
           </div>
+          {isPaper && (
+            <div className="form-row">
+              <label>
+                {si ? "භාෂාව" : "Paper language"}
+                <select
+                  value={draft.language}
+                  onChange={(e) =>
+                    setDraft({ ...draft, language: e.target.value })
+                  }
+                >
+                  <option value="en">English</option>
+                  <option value="si">සිංහල</option>
+                </select>
+              </label>
+              <label>
+                {si ? "කාලය (මිනිත්තු)" : "Duration (minutes)"}
+                <input
+                  required
+                  type="number"
+                  min="1"
+                  max="1440"
+                  value={draft.durationMinutes}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      durationMinutes: Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
+              <label>
+                {si ? "වර්ෂය (අත්‍යවශ්‍ය නොවේ)" : "Year (optional)"}
+                <input
+                  type="number"
+                  min="1900"
+                  max="2200"
+                  value={draft.year ?? ""}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      year: e.target.value ? Number(e.target.value) : null,
+                    })
+                  }
+                />
+              </label>
+            </div>
+          )}
           {kind === "examinations" && (
             <>
               <label className="checkbox-label">
@@ -358,19 +578,57 @@ export default function ContentManager() {
       ) : (
         <>
           <form
-            className="search-form"
+            className="manager-filters"
             onSubmit={(e) => {
               e.preventDefault();
               setQuery(search);
               setPage(1);
             }}
           >
-            <input
-              aria-label={si ? "අන්තර්ගතය සොයන්න" : "Search content"}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <Button>{si ? "සොයන්න" : "Search"}</Button>
+            <div className="manager-search">
+              <Search size={18} />
+              <input
+                aria-label={copy("searchContent")}
+                placeholder={copy("searchContent")}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            {!isType && (
+              <select
+                aria-label={copy("typeFilter")}
+                value={parentFilter}
+                onChange={(e) => {
+                  setParentFilter(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">{copy("allTypes")}</option>
+                {parents.data?.items.map((item) => (
+                  <option value={item._id} key={item._id}>
+                    {item.title[i18n.language] || item.title.en}
+                  </option>
+                ))}
+              </select>
+            )}
+            <select
+              aria-label={copy("stateFilter")}
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">{copy("allStates")}</option>
+              {["draft", ...(!isPaper ? ["published"] : []), "archived"].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {copy(value)}
+                  </option>
+                ),
+              )}
+            </select>
+            <Button>{copy("search")}</Button>
           </form>
           {content.isPending ? (
             <p role="status">{si ? "පූරණය වෙමින්…" : "Loading…"}</p>
@@ -397,7 +655,19 @@ export default function ContentManager() {
                   <tbody>
                     {content.data.items.map((item) => (
                       <tr key={item._id}>
-                        <td>{item.title[i18n.language] || item.title.en}</td>
+                        <td>
+                          <div className="table-title">
+                            <span className="table-item-icon">
+                              <Icon size={18} />
+                            </span>
+                            <div>
+                              <strong>
+                                {item.title[i18n.language] || item.title.en}
+                              </strong>
+                              <small>{item.slug}</small>
+                            </div>
+                          </div>
+                        </td>
                         <td>
                           <span className={`status-tag ${item.status}`}>
                             {item.status}
@@ -410,6 +680,22 @@ export default function ContentManager() {
                           >
                             {si ? "සංස්කරණය" : "Edit"}
                           </Button>
+                          {isType && (
+                            <Link
+                              className="table-related"
+                              to={`/admin/categories?examination=${item._id}`}
+                            >
+                              {copy("categories")}
+                            </Link>
+                          )}
+                          {kind === "categories" && (
+                            <Link
+                              className="table-related"
+                              to={`/admin/papers?create=1&examination=${item.examination}&category=${item._id}`}
+                            >
+                              {copy("createPaper")}
+                            </Link>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -417,11 +703,17 @@ export default function ContentManager() {
                 </table>
               </div>
               {content.data.total === 0 && (
-                <p className="empty-state">
-                  {si
-                    ? "තවමත් අන්තර්ගතයක් නොමැත."
-                    : "No content yet. Create your first item."}
-                </p>
+                <div className="manager-empty">
+                  <span className="library-icon">
+                    <Icon size={28} />
+                  </span>
+                  <h2>{copy("emptyTitle")}</h2>
+                  <p>{copy("emptyText")}</p>
+                  <Button onClick={() => begin(null)}>
+                    <Plus size={17} />
+                    {copy(actionKey)}
+                  </Button>
+                </div>
               )}
               {content.data.pages > 1 && (
                 <div className="pagination">

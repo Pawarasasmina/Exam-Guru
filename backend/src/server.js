@@ -21,7 +21,13 @@ try {
   process.on("SIGINT", shutdown);
 } catch (error) {
   logger.error(
-    { name: error.name, issues: error.issues?.map((i) => ({ field: i.path.join("."), message: i.message })) },
+    {
+      name: error.name,
+      issues: error.issues?.map((i) => ({
+        field: i.path.join("."),
+        message: i.message,
+      })),
+    },
     "Startup failed. Check environment configuration and database connectivity.",
   );
   process.exit(1);

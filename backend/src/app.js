@@ -103,23 +103,19 @@ export function createApp(
         .status(409)
         .json({ error: "Content changed. Reload before saving again." });
     if (err instanceof z.ZodError)
-      return res
-        .status(400)
-        .json({
-          error: "Invalid input",
-          issues: err.issues.map(({ path, message }) => ({ path, message })),
-        });
+      return res.status(400).json({
+        error: "Invalid input",
+        issues: err.issues.map(({ path, message }) => ({ path, message })),
+      });
     const status = err.status || 500;
     if (status >= 500)
       req.log?.error(
         { err: { name: err.name, message: "Internal request failure" } },
         "Request failed",
       );
-    res
-      .status(status)
-      .json({
-        error: status >= 500 ? "An unexpected error occurred" : err.message,
-      });
+    res.status(status).json({
+      error: status >= 500 ? "An unexpected error occurred" : err.message,
+    });
   });
   return app;
 }

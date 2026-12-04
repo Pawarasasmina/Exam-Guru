@@ -41,15 +41,17 @@ export const examinationInput = z
 export const categoryInput = z
   .object({ ...common, examination: objectId, icon: text(40).default("book") })
   .strict();
-export const paperInput = z.object({
-  ...common,
-  examination: objectId,
-  category: objectId,
-  status: z.enum(['draft', 'archived']).default('draft'),
-  language: z.enum(['en', 'si']).default('en'),
-  durationMinutes: z.number().int().min(1).max(1440),
-  year: z.number().int().min(1900).max(2200).nullable().default(null),
-}).strict();
+export const paperInput = z
+  .object({
+    ...common,
+    examination: objectId,
+    category: objectId,
+    status: z.enum(["draft", "archived"]).default("draft"),
+    language: z.enum(["en", "si"]).default("en"),
+    durationMinutes: z.number().int().min(1).max(1440),
+    year: z.number().int().min(1900).max(2200).nullable().default(null),
+  })
+  .strict();
 export const listInput = z.object({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),

@@ -6,10 +6,12 @@ import { connectDatabase } from "../config/db.js";
 import { Admin } from "../models/Admin.js";
 try {
   const env = parseEnv(process.env);
-  const credentials = z.object({
-    INITIAL_ADMIN_EMAIL: z.email(),
-    INITIAL_ADMIN_PASSWORD: z.string().min(14).max(128),
-  }).parse(process.env);
+  const credentials = z
+    .object({
+      INITIAL_ADMIN_EMAIL: z.email(),
+      INITIAL_ADMIN_PASSWORD: z.string().min(14).max(128),
+    })
+    .parse(process.env);
   const email = credentials.INITIAL_ADMIN_EMAIL.toLowerCase();
   const password = credentials.INITIAL_ADMIN_PASSWORD;
   await connectDatabase(env.MONGODB_URI);

@@ -45,3 +45,18 @@ Next session: read AGENTS.md and this file; inspect source, run checks, verify a
 ## Environment troubleshooting
 
 Improved startup and administrator-seed validation messages to identify fields and constraints without printing values. Checked only presence/length of configured credentials; existing .env was not modified. Backend tests (21) and root lint passed after this change. Startup remains blocked until JWT_SECRET and GUEST_SESSION_SECRET meet the 32-character minimum.
+
+## Admin navigation and hierarchy update — 2026-12-05
+
+Confirmed existing Examination records already represent top-level exam types (e.g. Banking Exams). Relabeled the admin interface without changing collection names or migrating records. Structure is Exam type → Paper category → Examination paper.
+
+Implemented separate `/admin`, `/admin/exam-types`, `/admin/categories` and `/admin/papers` routes; old `/admin/examinations` redirects. Added grouped/collapsible desktop sidebar, native modal mobile drawer, active navigation, breadcrumbs, account controls, localized headings, API-driven library totals, contextual parent links, status/type filters, empty states and save feedback. Existing forms now belong to their own pages. Question Editors do not see management navigation and cannot open management screens.
+
+Added a real initial Paper draft model and authorized list/create/update/archive endpoints. Paper category membership is enforced server-side; changing parents and publishing incomplete papers are rejected. Draft UI supports parent-dependent selection, English/Sinhala content, language, duration and year. Questions, immutable versions, publishing and timed attempts remain unimplemented; the interface explicitly states this.
+
+New files: Paper.js, papers.test.js, AdminLayout.jsx/admin.css, AdminDashboard.jsx, admin locale module, and admin-navigation.spec.js. Updated content services/validation/routes, Admin/ContentManager pages, Playwright host setting, lint JSX argument convention and docs. Existing .env files were not changed.
+
+Verification so far: 26 backend + 3 frontend tests passed; production build passed; all 3 new browser checks passed, including draft creation with correctly scoped parents (network fixtures), mobile navigation/responsiveness/Sinhala, direct reload and restricted role. Screenshot of dashboard inspected at 1440px. Final formatted checks are recorded below. Live MongoDB persistence remains unverified; browser fixtures are not production data.
+
+Final checks for the admin update: 26 backend + 3 frontend tests passed, all 6 Playwright browser checks passed (including keyboard focus containment in the mobile drawer), ESLint and frontend production build passed before the final focus-handling refinement; lint/build rerun below. Existing user-run development servers were reused and left running. No external deployment or data migration was performed.
+Final post-refinement rerun: npm run lint and npm run build both passed.

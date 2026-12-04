@@ -1,6 +1,6 @@
 import { Examination } from "../models/Examination.js";
 import { PaperCategory } from "../models/PaperCategory.js";
-import { Paper } from '../models/Paper.js';
+import { Paper } from "../models/Paper.js";
 import { HttpError } from "../utils/errors.js";
 import {
   categoryInput,
@@ -15,14 +15,22 @@ export function contentService({
   categories = PaperCategory,
   papers = Paper,
 } = {}) {
-  const modelFor = (kind) => ({ examinations: exams, categories, papers })[kind];
+  const modelFor = (kind) =>
+    ({ examinations: exams, categories, papers })[kind];
   const inputFor = (kind) =>
-    ({ examinations: examinationInput, categories: categoryInput, papers: paperInput })[kind];
+    ({
+      examinations: examinationInput,
+      categories: categoryInput,
+      papers: paperInput,
+    })[kind];
   async function verifyPaperParents(data) {
     await verifyParent(data.examination, false);
     const category = await categories.findById(data.category);
     if (!category || String(category.examination) !== data.examination)
-      throw new HttpError(400, 'Select a paper category belonging to the selected exam type');
+      throw new HttpError(
+        400,
+        "Select a paper category belonging to the selected exam type",
+      );
   }
   async function verifyParent(id, publishing) {
     const parent = await exams.findById(id);
@@ -53,8 +61,9 @@ export function contentService({
         }
         if (examination) filter.examination = examination;
       }
-      if (kind === 'papers') {
-        if (isPublic) throw new HttpError(404, 'Paper discovery is not available yet');
+      if (kind === "papers") {
+        if (isPublic)
+          throw new HttpError(404, "Paper discovery is not available yet");
         if (examination) filter.examination = examination;
         if (category) filter.category = category;
       }
@@ -84,7 +93,7 @@ export function contentService({
       const data = inputFor(kind).parse(body);
       if (kind === "categories")
         await verifyParent(data.examination, data.status === "published");
-      if (kind === 'papers') await verifyPaperParents(data);
+      if (kind === "papers") await verifyPaperParents(data);
       return modelFor(kind).create({
         ...data,
         createdBy: adminId,
@@ -104,9 +113,15 @@ export function contentService({
           );
         await verifyParent(data.examination, data.status === "published");
       }
-      if (kind === 'papers') {
-        if (String(document.examination) !== data.examination || String(document.category) !== data.category)
-          throw new HttpError(409, 'A paper cannot be moved to another exam type or category');
+      if (kind === "papers") {
+        if (
+          String(document.examination) !== data.examination ||
+          String(document.category) !== data.category
+        )
+          throw new HttpError(
+            409,
+            "A paper cannot be moved to another exam type or category",
+          );
         await verifyPaperParents(data);
       }
       Object.assign(document, data, { updatedBy: adminId });

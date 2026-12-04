@@ -1,21 +1,24 @@
 ﻿import { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-  Eye,
-  EyeOff,
-  ShieldCheck,
-  LayoutDashboard,
-  LogOut,
-} from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { api, errorMessage } from "../services/api";
 import { Brand, Language } from "./Public";
 import { Button } from "../components/ui/Button";
 import ContentManager from "./ContentManager";
+import AdminLayout from "../components/admin/AdminLayout";
+import AdminDashboard from "./AdminDashboard";
 const schema = z.object({
   email: z.email("Enter a valid email address"),
   password: z.string().min(1, "Enter your password").max(128),
@@ -125,7 +128,7 @@ export default function Admin() {
     },
   });
   useEffect(() => {
-    document.title = `Exam Guru | ${t("login")}`;
+    if (!session.data) document.title = `Exam Guru | ${t("login")}`;
     let meta = document.querySelector('meta[name="robots"]');
     if (!meta) {
       meta = document.createElement("meta");
@@ -136,7 +139,7 @@ export default function Admin() {
     return () => {
       meta.remove();
     };
-  }, [t]);
+  }, [t, session.data]);
   useEffect(() => {
     if (
       session.isError &&
@@ -168,53 +171,65 @@ export default function Admin() {
         </Link>
       </main>
     );
-  return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <Brand />
-        <div className="sidebar-label">{t("workspace")}</div>
-        <span className="sidebar-active">
-          <LayoutDashboard size={19} />
-          {t("home")}
-        </span>
-        <Link to="/">{t("back")}</Link>
-      </aside>
-      <div className="admin-body">
-        <header className="admin-header">
-          <span>{session.data.name}</span>
-          <Language />
-          <Button
-            variant="secondary"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            <LogOut size={17} />
-            {t("logout")}
-          </Button>
-        </header>
-        <main className="section admin-content">
-          <p className="eyebrow">{t("workspace")}</p>
-          <h1 className="page-title">
-            {t("welcome")}, {session.data.name}.
-          </h1>
-          <div className="foundation-card">
-            <ShieldCheck size={36} />
-            <h2>{t("foundation")}</h2>
-            <p>{t("foundationText")}</p>
-            <span className="role-tag">
-              {t("role")}: {session.data.role.replaceAll("_", " ")}
-            </span>
-          </div>
-          {["super_admin", "content_manager"].includes(session.data.role) && (
-            <ContentManager />
-          )}
-          {logout.isError && (
-            <p className="error" role="alert">
-              {errorMessage(logout.error)}
-            </p>
-          )}
-        </main>
-      </div>
+  const canManage = ["super_admin", "content_manager"].includes(
+    session.data.role,
+  );
+  const restricted = (
+    <div className="admin-notice" role="alert">
+      You do not have permission to manage examination content.
     </div>
+  );
+  return (
+    <AdminLayout admin={session.data} canManage={canManage} logout={logout}>
+      <Routes>
+        <Route index element={<AdminDashboard canManage={canManage} />} />
+        <Route path="login" element={<Navigate to="/admin" replace />} />
+        <Route
+          path="examinations"
+          element={<Navigate to="/admin/exam-types" replace />}
+        />
+        <Route
+          path="exam-types"
+          element={
+            canManage ? (
+              <ContentManager key="examinations" kind="examinations" />
+            ) : (
+              restricted
+            )
+          }
+        />
+        <Route
+          path="categories"
+          element={
+            canManage ? (
+              <ContentManager key="categories" kind="categories" />
+            ) : (
+              restricted
+            )
+          }
+        />
+        <Route
+          path="papers"
+          element={
+            canManage ? (
+              <ContentManager key="papers" kind="papers" />
+            ) : (
+              restricted
+            )
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <div className="empty-state">
+              <h1>{t("notFound")}</h1>
+              <Link className="button" to="/admin">
+                {t("returnHome")}
+              </Link>
+            </div>
+          }
+        />
+      </Routes>
+    </AdminLayout>
   );
 }
