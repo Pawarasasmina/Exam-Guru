@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { paperInput } from "../src/validators/content.js";
-import { contentService } from "../src/services/content.js";
+import { contentService as createContentService } from "../src/services/content.js";
+const contentService = (options) =>
+  createContentService({ ...options, transaction: (work) => work() });
 const examination = "507f1f77bcf86cd799439011";
 const category = "607f1f77bcf86cd799439011";
 const draft = {
@@ -48,6 +50,30 @@ describe("paper draft hierarchy", () => {
     const service = contentService({
       exams: { findById: async () => ({}) },
       categories: { findById: async () => null },
+    });
+    await expect(
+      service.create("papers", draft, examination),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+  it("accepts a shared category assigned to a second exam type", async () => {
+    const service = contentService({
+      exams: { findById: async () => ({}) },
+      categories: {
+        findById: async () => ({
+          examination: category,
+          examinations: [category, examination],
+        }),
+      },
+      papers: { create: async (data) => data },
+    });
+    expect((await service.create("papers", draft, examination)).category).toBe(
+      category,
+    );
+  });
+  it("does not fall back to a legacy parent after the category is unassigned", async () => {
+    const service = contentService({
+      exams: { findById: async () => ({}) },
+      categories: { findById: async () => ({ examination, examinations: [] }) },
     });
     await expect(
       service.create("papers", draft, examination),

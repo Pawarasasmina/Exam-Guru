@@ -19,6 +19,7 @@ import { Button } from "../components/ui/Button";
 import ContentManager from "./ContentManager";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "./AdminDashboard";
+import CategoryAssignments from "./CategoryAssignments";
 const schema = z.object({
   email: z.email("Enter a valid email address"),
   password: z.string().min(1, "Enter your password").max(128),
@@ -202,7 +203,10 @@ export default function Admin() {
           path="categories"
           element={
             canManage ? (
-              <ContentManager key="categories" kind="categories" />
+              <>
+                <ContentManager key="categories" kind="categories" />
+                <CategoryAssignments />
+              </>
             ) : (
               restricted
             )

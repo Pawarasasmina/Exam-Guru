@@ -1,6 +1,7 @@
 import { Examination } from "../models/Examination.js";
 import { PaperCategory } from "../models/PaperCategory.js";
 import { Paper } from "../models/Paper.js";
+import mongoose from "mongoose";
 import { HttpError } from "../utils/errors.js";
 import {
   categoryInput,
@@ -14,6 +15,7 @@ export function contentService({
   exams = Examination,
   categories = PaperCategory,
   papers = Paper,
+  transaction = (work) => mongoose.connection.transaction(work),
 } = {}) {
   const modelFor = (kind) =>
     ({ examinations: exams, categories, papers })[kind];
@@ -23,10 +25,29 @@ export function contentService({
       categories: categoryInput,
       papers: paperInput,
     })[kind];
-  async function verifyPaperParents(data) {
-    await verifyParent(data.examination, false);
-    const category = await categories.findById(data.category);
-    if (!category || String(category.examination) !== data.examination)
+  async function verifyPaperParents(data, session) {
+    if (session) {
+      const exam = await exams.findOneAndUpdate(
+        { _id: data.examination },
+        { $inc: { categoryAssignmentRevision: 1 } },
+        { session },
+      );
+      if (!exam) throw new HttpError(400, "Parent examination does not exist");
+    } else await verifyParent(data.examination, false);
+    const query = session
+      ? categories.findOneAndUpdate(
+          { _id: data.category },
+          { $inc: { __v: 1 } },
+          { new: true, session },
+        )
+      : categories.findById(data.category);
+    const category = await query;
+    if (
+      !category ||
+      !(category.examinations
+        ? category.examinations.some((id) => String(id) === data.examination)
+        : String(category.examination) === data.examination)
+    )
       throw new HttpError(
         400,
         "Select a paper category belonging to the selected exam type",
@@ -39,6 +60,31 @@ export function contentService({
       throw new HttpError(400, "Publish the parent examination first");
   }
   return {
+    async deleteCategory(id) {
+      objectId.parse(id);
+      return transaction(async (session) => {
+        const category = await categories.findOneAndDelete(
+          { _id: id },
+          { session },
+        );
+        if (!category) throw new HttpError(404, "Category not found");
+        const used = await papers.exists({ category: id }).session(session);
+        if (used)
+          throw new HttpError(
+            409,
+            "This category contains examination papers and cannot be deleted. Archive it instead.",
+          );
+        const parents =
+          category.examinations ||
+          (category.examination ? [category.examination] : []);
+        if (parents.length)
+          await exams.updateMany(
+            { _id: mongoose.trusted({ $in: parents }) },
+            { $inc: { categoryAssignmentRevision: 1 } },
+            { session },
+          );
+      });
+    },
     async list(kind, query, isPublic = false) {
       const { page, limit, search, status, examination, category } =
         listInput.parse(query);
@@ -59,7 +105,7 @@ export function contentService({
           });
           if (!parent) throw new HttpError(404, "Examination not found");
         }
-        if (examination) filter.examination = examination;
+        if (examination) filter.examinations = examination;
       }
       if (kind === "papers") {
         if (isPublic)
@@ -91,11 +137,22 @@ export function contentService({
     },
     async create(kind, body, adminId) {
       const data = inputFor(kind).parse(body);
-      if (kind === "categories")
+      if (kind === "categories" && data.examination)
         await verifyParent(data.examination, data.status === "published");
-      if (kind === "papers") await verifyPaperParents(data);
+      if (kind === "papers")
+        return transaction(async (session) => {
+          await verifyPaperParents(data, session);
+          const [paper] = await papers.create(
+            [{ ...data, createdBy: adminId, updatedBy: adminId }],
+            { session },
+          );
+          return paper;
+        });
       return modelFor(kind).create({
         ...data,
+        ...(kind === "categories"
+          ? { examinations: data.examination ? [data.examination] : [] }
+          : {}),
         createdBy: adminId,
         updatedBy: adminId,
       });
@@ -105,7 +162,7 @@ export function contentService({
       const data = inputFor(kind).parse(body);
       const document = await modelFor(kind).findById(id);
       if (!document) throw new HttpError(404, "Content not found");
-      if (kind === "categories") {
+      if (kind === "categories" && data.examination) {
         if (String(document.examination) !== data.examination)
           throw new HttpError(
             409,

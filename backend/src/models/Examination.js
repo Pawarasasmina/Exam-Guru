@@ -5,6 +5,7 @@ export const localized = {
 };
 const schema = new mongoose.Schema(
   {
+    categoryAssignmentRevision: { type: Number, default: 0 },
     title: localized,
     slug: { type: String, required: true, unique: true },
     shortDescription: localized,

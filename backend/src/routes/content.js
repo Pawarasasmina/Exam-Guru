@@ -2,8 +2,26 @@ import { Router } from "express";
 import { contentService } from "../services/content.js";
 import { requireAdmin, requireRole } from "../middleware/auth.js";
 import { asyncRoute } from "../utils/errors.js";
+import { categoryAssignmentService } from "../services/category-assignments.js";
 export function contentRoutes(auth, content = contentService()) {
   const router = Router();
+  const assignments = categoryAssignmentService();
+  router.get(
+    "/admin/examinations/:id/category-assignments",
+    requireAdmin(auth),
+    requireRole("super_admin", "content_manager"),
+    asyncRoute(async (req, res) =>
+      res.json(await assignments.get(req.params.id)),
+    ),
+  );
+  router.put(
+    "/admin/examinations/:id/category-assignments",
+    requireAdmin(auth),
+    requireRole("super_admin", "content_manager"),
+    asyncRoute(async (req, res) =>
+      res.json(await assignments.save(req.params.id, req.body, req.admin._id)),
+    ),
+  );
   router.get(
     "/examinations",
     asyncRoute(async (req, res) =>
@@ -59,5 +77,12 @@ export function contentRoutes(auth, content = contentService()) {
       ),
     );
   }
+  router.delete(
+    "/admin/categories/:id",
+    asyncRoute(async (req, res) => {
+      await content.deleteCategory(req.params.id);
+      res.status(204).end();
+    }),
+  );
   return router;
 }

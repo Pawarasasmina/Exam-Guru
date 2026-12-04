@@ -13,3 +13,5 @@ Read docs/PROGRESS.md before changing this repository. Continue the next incompl
 - Do not present unfinished features, fake statistics, sample leaderboards, or simulated APIs as complete.
 - Run relevant tests, lint, and builds, and record actual results and exact remaining work in docs/PROGRESS.md.
 - Do not deploy or create paid resources without explicit authorization.
+
+- Paper categories are a shared library: `examinations` is the authoritative assignment array; legacy `examination` is provenance only. Preserve existing category IDs and original content; never reset/merge user data implicitly. Assignment changes and paper creation must serialize on the exam revision inside MongoDB transactions.

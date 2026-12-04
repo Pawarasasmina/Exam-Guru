@@ -5,8 +5,12 @@ const schema = new mongoose.Schema(
     examination: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Examination",
-      required: true,
+      default: null,
       index: true,
+    },
+    examinations: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Examination" }],
+      default: undefined,
     },
     title: localized,
     description: localized,
@@ -33,4 +37,5 @@ const schema = new mongoose.Schema(
   { timestamps: true, optimisticConcurrency: true },
 );
 schema.index({ examination: 1, slug: 1 }, { unique: true });
+schema.index({ examinations: 1, status: 1 });
 export const PaperCategory = mongoose.model("PaperCategory", schema);

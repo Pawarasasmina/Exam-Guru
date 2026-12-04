@@ -25,3 +25,13 @@ Unauthenticated requests receive 401; forbidden roles/origins 403; invalid bodie
 ## Paper draft management
 
 GET/POST `/admin/papers` and PUT `/admin/papers/:id` require Super Admin or Content Manager. Lists support search/status/examination/category and existing pagination. Payload includes localized title/description, slug, examination, category, language (en/si), durationMinutes (1–1440), optional year (1900–2200), coverImage, displayOrder and status (draft/archived only). Category must belong to the selected examination; parents are immutable on edit. No public paper or publication endpoint exists yet.
+
+## Shared library and exam assignment
+
+POST/PUT `/admin/categories` now accepts reusable localized category metadata without an examination. Existing legacy requests with an examination remain supported; new UI uses explicit assignments. GET `/admin/categories` lists the complete shared library with pagination; examination filtering returns only assigned categories. Public `/categories?examination=:id` requires a published parent and returns published assigned categories.
+
+GET `/admin/examinations/:id/category-assignments` returns `{categoryIds,revision}`. PUT accepts exactly `{categoryIds:[ObjectId],revision:nonnegativeInteger}` and returns the saved IDs and incremented revision. Both require Super Admin/Content Manager. Save is atomic; unknown IDs return 400, stale revisions or removing a category with papers return 409. Paper creation requires category membership in the selected exam and uses the same exam revision to serialize against assignment changes.
+
+## Delete a shared category
+
+DELETE `/admin/categories/:id` requires Super Admin or Content Manager and normal write-origin protection. Returns 204 after deleting an unused shared category, 404 if absent, or 409 if any paper references it. Deletion, paper-reference validation and assigned-exam revision updates run in a MongoDB transaction. Paper creation writes the category record inside its transaction to serialize against concurrent deletion. Categories containing papers can be archived instead.

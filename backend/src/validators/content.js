@@ -39,7 +39,11 @@ export const examinationInput = z
   })
   .strict();
 export const categoryInput = z
-  .object({ ...common, examination: objectId, icon: text(40).default("book") })
+  .object({
+    ...common,
+    examination: objectId.optional(),
+    icon: text(40).default("book"),
+  })
   .strict();
 export const paperInput = z
   .object({

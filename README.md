@@ -29,3 +29,7 @@ From root, `npm run dev:backend` starts the API on port 5000; in a second termin
 Tests currently use an injected administrator repository; they do not verify live MongoDB persistence. No demo-data seed or examination engine exists yet. See [testing](docs/TESTING_CHECKLIST.md), [deployment](docs/DEPLOYMENT.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 No external resources have been deployed. Local development uses HTTP cookies; production requires HTTPS with same-site custom domains or a reverse proxy. Different provider domains require additional cookie and CSRF decisions before launch.
+
+## Shared paper categories
+
+On Admin → Paper categories, manage the reusable category library at the top. In the assignment section below, choose an exam type, check its categories and save. Categories can be reused across exams. Existing categories and their original assignments are converted automatically on backend startup, preserving IDs/content/paper links. The configured database remains unchanged apart from additive assignment fields. You can repeat the preservation check from backend with `npm run categories:migrate`. Atlas transactions are required for assignment saves and paper creation (local MongoDB must run as a replica set). Categories containing papers cannot be unassigned.

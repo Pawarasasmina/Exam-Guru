@@ -60,3 +60,27 @@ Verification so far: 26 backend + 3 frontend tests passed; production build pass
 
 Final checks for the admin update: 26 backend + 3 frontend tests passed, all 6 Playwright browser checks passed (including keyboard focus containment in the mobile drawer), ESLint and frontend production build passed before the final focus-handling refinement; lint/build rerun below. Existing user-run development servers were reused and left running. No external deployment or data migration was performed.
 Final post-refinement rerun: npm run lint and npm run build both passed.
+
+## Reusable paper category library — 2026-12-05
+
+User requested shared category definitions at the top of Paper Categories and independent assignment to existing exam types below. Implemented this with a many-to-many `PaperCategory.examinations` array; legacy `examination` remains as provenance and existing IDs/paper references are unchanged. Category creation/editing no longer requires a parent. The lower section loads the complete paginated library and exam list, shows original selections, supports search/checkboxes and independent saves, and warns before discarding changes when switching exam types. Only assigned published categories appear publicly under published exams. Paper parent selectors use assigned categories.
+
+Added startup migration: populate missing assignment arrays from the original parent and initialize exam assignment revisions. Additive, idempotent and no resets/deletions/content replacement. No user database content was exported or hardcoded into source. Existing categories remain in the configured database as the shared library. No automatic merging of categories with distinct existing IDs.
+
+Assignment saves use MongoDB transactions, optimistic exam revisions and validated unique category IDs. Removing a category containing existing papers is rejected. Paper creation locks/increments the same exam revision inside a transaction, preventing races with assignment removal. Requires Atlas/replica-set MongoDB. Global filter sanitization remains enabled; internal $in/$nin filters are explicitly trusted after validation.
+
+Live verification via configured database succeeded: 4 category records, 0 paper records, first exam type retains 3 assigned categories. All preexisting fields/IDs and paper counts were preserved. Repeated migration changed 0 records. A live assignment save was verified inside a deliberately aborted transaction: rollback succeeded, revision and assignments unchanged. Existing data had already been converted by automatic startup migration when the explicit verification ran (converted=0). Environment files were unchanged.
+
+Tests before final format pass: 34 backend + 3 frontend tests, ESLint/build and all 7 browser checks passed. Browser coverage includes create shared category without an exam, independent A/B checkbox assignments, preservation of A while saving B, refresh, mobile widths and existing paper draft flow. Browser data is an explicit fixture; live verification is separately described above. Full examination/marking engine remains unfinished.
+
+Changed: PaperCategory/Examination schemas, connection startup, content validation/services/routes, assignment/migration services, migration and rollback-verification scripts, CategoryAssignments page, ContentManager/Admin, admin copy/styles, backend tests and browser coverage. Commands: backend `npm run categories:migrate` (safe repeatable conversion/check) and `npm run categories:verify` (transaction check rolled back).
+
+Final shared-category verification: 34 backend + 3 frontend tests passed; ESLint and production build passed; all 7 Playwright tests passed after scoping an ambiguous navigation test locator to its table row. Live MongoDB conversion preservation and assignment transaction/rollback checks passed separately. Original first-exam assignments and all existing category metadata remain intact.
+
+## Category deletion — 2026-12-05
+
+Added a per-category Delete button and localized native confirmation dialog showing the category name and permanent effect on the shared library/all exam types. Cancel is initially focused; requests prevent double clicks, retain errors and refresh library/assignments/selectors/totals on success. Deleting the last item on a later page returns to the previous page.
+
+Added authorized DELETE /admin/categories/:id. The transaction rejects categories with any paper reference (409), handles missing IDs (404), deletes unused records and increments affected exam assignment revisions. Paper creation now writes the category record within its transaction so concurrent deletion cannot create orphan references. No user database categories were deleted in implementation/testing.
+
+Verification: 41 backend + 3 frontend tests, all 7 browser tests, ESLint and production build passed. Added backend deletion/role/validation tests and browser checks for cancellation, a referenced-category error, successful deletion and checkbox-library refresh. Browser deletions use explicit in-memory HTTP fixtures, not the live database. Changed content service/routes, ContentManager, admin styles, deletion tests, category browser test and API documentation.

@@ -13,7 +13,7 @@ const en = {
   typesIntro:
     "Create top-level examination types, such as Banking Exams or Department Exams.",
   categoriesIntro:
-    "Organize each exam type into Past Papers, Model Papers, Guessing Papers, or your own categories.",
+    "Manage your shared category library here, then assign categories to exam types below.",
   papersIntro:
     "Create paper drafts inside an exam type and paper category. Add a title, language, and duration.",
   hierarchy: "Your content structure",

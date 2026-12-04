@@ -7,7 +7,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
-    "admin:create": "node src/scripts/create-admin.js"
+    "admin:create": "node src/scripts/create-admin.js",
+    "categories:migrate": "node src/scripts/migrate-categories.js",
+    "categories:verify": "node src/scripts/verify-category-assignments.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

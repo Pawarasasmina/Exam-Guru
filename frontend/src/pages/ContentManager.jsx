@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Plus,
@@ -7,6 +7,7 @@ import {
   Files,
   Search,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import { useAdminCopy } from "../locales/admin";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -44,6 +45,27 @@ export default function ContentManager({ kind = "examinations" }) {
     params.get("examination") || "",
   );
   const [saved, setSaved] = useState(false);
+  const deleteDialog = useRef(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleted, setDeleted] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => api.delete(`/admin/categories/${deleteTarget._id}`),
+    onSuccess: () => {
+      deleteDialog.current.close();
+      setDeleted(true);
+      setSaved(false);
+      if (content.data?.items.length === 1 && page > 1) setPage(page - 1);
+      for (const key of [
+        "admin-content",
+        "admin-library",
+        "assignment-category-library",
+        "category-assignments",
+        "paper-parent-categories",
+        "discovery",
+      ])
+        client.invalidateQueries({ queryKey: [key] });
+    },
+  });
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState(() =>
     isType
@@ -55,7 +77,7 @@ export default function ContentManager({ kind = "examinations" }) {
           coverImage: "",
           displayOrder: 0,
           status: "draft",
-          examination: params.get("examination") || "",
+          ...(isPaper ? { examination: params.get("examination") || "" } : {}),
           ...(isPaper
             ? {
                 category: params.get("category") || "",
@@ -80,7 +102,7 @@ export default function ContentManager({ kind = "examinations" }) {
             page,
             search: query,
             ...(status ? { status } : {}),
-            ...(!isType && parentFilter ? { examination: parentFilter } : {}),
+            ...(isPaper && parentFilter ? { examination: parentFilter } : {}),
           },
         })
       ).data,
@@ -89,7 +111,7 @@ export default function ContentManager({ kind = "examinations" }) {
   const [parentSearch, setParentSearch] = useState("");
   const parents = useQuery({
     queryKey: ["parent-exams", parentSearch],
-    enabled: !isType,
+    enabled: isPaper,
     queryFn: async () =>
       (
         await api.get("/admin/examinations", {
@@ -122,6 +144,7 @@ export default function ContentManager({ kind = "examinations" }) {
       client.invalidateQueries({ queryKey: ["parent-exams"] });
       client.invalidateQueries({ queryKey: ["discovery"] });
       client.invalidateQueries({ queryKey: ["admin-library"] });
+      client.invalidateQueries({ queryKey: ["assignment-category-library"] });
       client.invalidateQueries({ queryKey: ["paper-parent-categories"] });
       setFormOpen(false);
       setSaved(true);
@@ -152,7 +175,7 @@ export default function ContentManager({ kind = "examinations" }) {
               featured: item.featured,
             }
           : {
-              examination: item.examination,
+              ...(isPaper ? { examination: item.examination } : {}),
               ...(isPaper
                 ? {
                     category: item.category,
@@ -174,7 +197,7 @@ export default function ContentManager({ kind = "examinations" }) {
               coverImage: "",
               displayOrder: 0,
               status: "draft",
-              examination: parentFilter,
+              ...(isPaper ? { examination: parentFilter } : {}),
               ...(isPaper
                 ? {
                     category: "",
@@ -239,6 +262,60 @@ export default function ContentManager({ kind = "examinations" }) {
   }
   return (
     <section className="manager workspace-manager">
+      <dialog
+        ref={deleteDialog}
+        className="delete-category-dialog"
+        aria-labelledby="delete-category-title"
+        aria-describedby="delete-category-description"
+        onCancel={(event) => {
+          if (remove.isPending) event.preventDefault();
+        }}
+        onClose={() => {
+          setDeleteTarget(null);
+          remove.reset();
+        }}
+      >
+        <div className="delete-category-icon">
+          <Trash2 size={25} />
+        </div>
+        <h2 id="delete-category-title">
+          {si ? "කාණ්ඩය මකන්නද?" : "Delete paper category?"}
+        </h2>
+        <p id="delete-category-description">
+          {si
+            ? "මෙම කාණ්ඩය සියලු විභාග වර්ගවලින් සහ පොදු එකතුවෙන් ස්ථිරවම ඉවත් කෙරේ. මෙය ආපසු හැරවිය නොහැක."
+            : "This permanently removes the category from your shared library and every exam type. This cannot be undone."}
+        </p>
+        <strong className="delete-category-name">
+          {deleteTarget?.title[i18n.language] || deleteTarget?.title.en}
+        </strong>
+        {remove.isError && (
+          <p className="error-box" role="alert">
+            {errorMessage(remove.error)}
+          </p>
+        )}
+        <div className="delete-category-actions">
+          <Button
+            variant="secondary"
+            autoFocus
+            disabled={remove.isPending}
+            onClick={() => deleteDialog.current.close()}
+          >
+            {si ? "අවලංගු කරන්න" : "Cancel"}
+          </Button>
+          <Button
+            className="danger-button"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate()}
+          >
+            {si
+              ? "ස්ථිරව මකන්න"
+              : remove.isPending
+                ? "Deleting…"
+                : "Delete category"}
+          </Button>
+        </div>
+      </dialog>
       <div className="workspace-heading">
         <div>
           <p className="eyebrow">{copy("management")}</p>
@@ -272,6 +349,11 @@ export default function ContentManager({ kind = "examinations" }) {
           {si ? "වෙනස්කම් සුරකින ලදී." : "Changes saved successfully."}
         </div>
       )}
+      {deleted && (
+        <p className="save-success" role="status">
+          {si ? "කාණ්ඩය මකන ලදී." : "Category deleted."}
+        </p>
+      )}
       {formOpen ? (
         <form
           className="content-form"
@@ -293,7 +375,7 @@ export default function ContentManager({ kind = "examinations" }) {
                 ? "නව අන්තර්ගතය"
                 : "New content"}
           </h3>
-          {!isType && (
+          {isPaper && (
             <>
               <label>
                 {si ? "විභාග වර්ගය සොයන්න" : "Find exam type"}
@@ -594,7 +676,7 @@ export default function ContentManager({ kind = "examinations" }) {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-            {!isType && (
+            {isPaper && (
               <select
                 aria-label={copy("typeFilter")}
                 value={parentFilter}
@@ -680,20 +762,28 @@ export default function ContentManager({ kind = "examinations" }) {
                           >
                             {si ? "සංස්කරණය" : "Edit"}
                           </Button>
+                          {kind === "categories" && (
+                            <Button
+                              variant="secondary"
+                              className="category-delete-button"
+                              aria-label={`${si ? "මකන්න" : "Delete"} ${item.title[i18n.language] || item.title.en}`}
+                              onClick={() => {
+                                setDeleteTarget(item);
+                                setDeleted(false);
+                                remove.reset();
+                                deleteDialog.current.showModal();
+                              }}
+                            >
+                              <Trash2 size={15} />
+                              {si ? "මකන්න" : "Delete"}
+                            </Button>
+                          )}
                           {isType && (
                             <Link
                               className="table-related"
                               to={`/admin/categories?examination=${item._id}`}
                             >
                               {copy("categories")}
-                            </Link>
-                          )}
-                          {kind === "categories" && (
-                            <Link
-                              className="table-related"
-                              to={`/admin/papers?create=1&examination=${item.examination}&category=${item._id}`}
-                            >
-                              {copy("createPaper")}
                             </Link>
                           )}
                         </td>
