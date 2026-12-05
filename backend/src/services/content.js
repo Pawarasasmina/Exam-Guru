@@ -114,7 +114,11 @@ export function contentService({
         if (category) filter.category = category;
       }
       const model = modelFor(kind);
-      const projection = isPublic ? "-createdBy -updatedBy -__v" : "";
+      const projection = isPublic
+        ? "-createdBy -updatedBy -__v -categoryAssignmentRevision"
+        : kind === "papers"
+          ? "-questions -config"
+          : "";
       const [items, total] = await Promise.all([
         model
           .find(filter)

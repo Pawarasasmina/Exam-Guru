@@ -1,5 +1,14 @@
 import { useTranslation } from "react-i18next";
 const en = {
+  questionBank: "Question bank",
+  analytics: "Analytics",
+  media: "Media library",
+  administrators: "Administrators",
+  settings: "Platform settings",
+  auditLogs: "Audit history",
+  performance: "Performance",
+  platform: "Platform management",
+  attempts: "Examination attempts",
   dashboard: "Dashboard",
   examTypes: "Exam types",
   categories: "Paper categories",
@@ -38,7 +47,7 @@ const en = {
   categoriesHelp: "Group related papers under the right exam type.",
   papersHelp: "Prepare the details for your next practice paper.",
   draftNotice:
-    "Paper drafts can be saved and organized here. Questions, publishing, and timed attempts will be added with the examination builder.",
+    "Create a paper, then choose Build examination to add questions, configure rules, preview, and publish. Published versions remain unchanged when you edit a draft.",
   noAccess: "This section is available to Super Admins and Content Managers.",
   editorIntro:
     "You are signed in as a Question Editor. Content management is restricted to authorized roles.",
@@ -65,6 +74,15 @@ const en = {
   returnDashboard: "Return to dashboard",
 };
 const si = {
+  questionBank: "ප්‍රශ්න බැංකුව",
+  analytics: "විශ්ලේෂණ",
+  media: "මාධ්‍ය එකතුව",
+  administrators: "පරිපාලකයන්",
+  settings: "වේදිකා සැකසුම්",
+  auditLogs: "ක්‍රියාකාරකම් ඉතිහාසය",
+  performance: "කාර්ය සාධනය",
+  platform: "වේදිකා කළමනාකරණය",
+  attempts: "විභාග උත්සාහයන්",
   dashboard: "පාලක පුවරුව",
   examTypes: "විභාග වර්ග",
   categories: "ප්‍රශ්න පත්‍ර කාණ්ඩ",

@@ -1170,3 +1170,62 @@ tr:last-child td {
 .hero-copy {
   max-width: 100%;
 }
+.information-page {
+  max-width: 850px;
+  min-height: 65dvh;
+}
+.information-copy {
+  white-space: pre-wrap;
+  color: #64748b;
+  line-height: 1.9;
+  margin-bottom: 30px;
+}
+.information-page > p {
+  font-size: 15px;
+}
+.home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+.home-section-heading .eyebrow {
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+.home-section-heading h2 {
+  font-size: 27px;
+}
+.home-section-heading > .text-link {
+  font-size: 13px;
+  white-space: nowrap;
+  color: #8a77ae;
+}
+.home-examinations .content-card h3 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.home-examinations .content-card p {
+  font-size: 13px;
+}
+.footer-links {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .home-section-heading {
+    flex-wrap: wrap;
+  }
+  .home-section-heading h2 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .header nav {
+    gap: clamp(9px, 3vw, 22px);
+    font-size: 12px;
+  }
+  .header nav a {
+    white-space: nowrap;
+  }
+}

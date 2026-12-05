@@ -9,10 +9,14 @@
     "test": "vitest run",
     "admin:create": "node src/scripts/create-admin.js",
     "categories:migrate": "node src/scripts/migrate-categories.js",
-    "categories:verify": "node src/scripts/verify-category-assignments.js"
+    "categories:verify": "node src/scripts/verify-category-assignments.js",
+    "seed:sample-papers": "node src/scripts/seed-sample-papers.js",
+    "seed:sample-questions": "node src/scripts/seed-sample-questions.js",
+    "verify:exam-flow": "node src/scripts/verify-exam-flow.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
@@ -21,6 +25,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.20.0",
+    "multer": "^2.5.0",
     "pino": "^10.1.0",
     "pino-http": "^11.0.0",
     "zod": "^4.1.12"

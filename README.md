@@ -1,35 +1,57 @@
-# Exam Guru
+﻿# Exam Guru
 
 Prepare smarter. Achieve more.
 
-An in-progress, free Sri Lankan competitive examination preparation platform. The foundation, administrator authentication, and initial examination/category management and public discovery are implemented. The full platform is **not complete**; see [progress](docs/PROGRESS.md). The full supplied specification is preserved in [MASTER_PROMPT.md](docs/MASTER_PROMPT.md).
+A JavaScript MERN examination preparation platform for Sri Lanka. The core admin-to-candidate workflow is implemented: exam types, shared category assignments, paper drafts, question builder and bank, immutable publication, secure guest attempts, server timing, backend marking, results/review, leaderboards and moderation. Supporting admin screens provide analytics, media uploads, accounts, platform settings, audit history and CSV attempt export.
 
-## Requirements and setup
+This is a working development build, not a claim that every original production acceptance criterion is complete. See [progress](docs/PROGRESS.md), [workflow](docs/WORKFLOW.md) and [full requirements](docs/MASTER_PROMPT.md).
 
-Node.js 24.15+, npm, a MongoDB Atlas database, and optionally Cloudinary for the future media phase.
+## Setup
 
-Run `npm install` in the root, `frontend`, and `backend` directories. On Windows PowerShell with script execution restricted, use `npm.cmd`.
+Use Node.js 24.15+ and npm. Install dependencies in the root, frontend and backend directories with `npm ci`. Windows PowerShell may require `npm.cmd`.
 
-Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`. Never commit these files. Set `MONGODB_URI` to your Atlas connection string. In Atlas, create a database user with access only to this application's database, configure network access for the backend host, and use the database name in the URI. Generate two independent secrets with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` for JWT_SECRET and GUEST_SESSION_SECRET. The backend rejects missing or unsafe essential configuration and does not start without MongoDB.
+Create frontend/.env and backend/.env from their .env.example files only if they do not already exist. Preserve existing credentials. Set MONGODB_URI to an Atlas/replica-set database, FRONTEND_URL to http://localhost:5173 for development, and independent JWT_SECRET/GUEST_SESSION_SECRET values of at least 32 characters. Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Do not paste credentials into chat or commit environment files.
 
-Cloudinary is not integrated yet. Reserve the Cloudinary variables for the media implementation; do not put API secrets in frontend variables.
+Atlas setup: create a database user, choose a database in the URI, and allow the backend host through the network allowlist. Transactions are required for assignment changes, paper creation/publication and attempts. Local MongoDB must run as a replica set.
 
-## Initial administrator
+For uploads, configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in backend/.env. Uploads support PNG/JPEG/WebP up to 5 MB, validate signatures and resize through Cloudinary. Without credentials the media page explains the limitation and existing HTTPS image URLs still work. Cloudinary integration is implemented but a real upload has not been verified in this session.
 
-Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD (14–128 characters) in the backend environment. From `backend`, run `npm run admin:create`. Existing accounts are never overwritten. Remove the initial password from the environment afterward. There is no public administrator registration.
+## Administrator
 
-## Commands
+Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD (14–128 characters), then run `npm run admin:create` from backend. Existing accounts are not overwritten. Remove the initial password afterward. There is no public administrator registration. Super Admins can create additional administrators through the dashboard.
 
-From root, `npm run dev:backend` starts the API on port 5000; in a second terminal, `npm run dev:frontend` starts Vite on port 5173. Visit `/admin` to sign in. Both applications also run independently with their own `npm run dev` commands.
+## Run
 
-`npm test` runs API/service and interface tests. `npm run test:e2e` runs Playwright using installed Microsoft Edge; configure a different browser channel on other systems. `npm run lint` runs ESLint. `npm run build` builds the frontend. `npm run format` applies Prettier. Backend production command: `npm start` from `backend`.
+From the project root, start `npm run dev:backend` and `npm run dev:frontend` in separate terminals. Backend defaults to port 5000; frontend to 5173. Visit http://localhost:5173/admin or http://localhost:5173/examinations. Both applications are independently runnable with their own `npm run dev`. Production backend command: `npm start` from backend. Frontend production command: `npm run build` from frontend.
 
-## Testing and deployment
+## Workflow
 
-Tests currently use an injected administrator repository; they do not verify live MongoDB persistence. No demo-data seed or examination engine exists yet. See [testing](docs/TESTING_CHECKLIST.md), [deployment](docs/DEPLOYMENT.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+Admin → Examination papers → Build examination → settings/instructions → questions → preview → publish. Publication requires a published exam type and an assigned published category. Questions support single/multiple MCQ, accepted short answers, numerical tolerance, images, marks and explanations. Import question JSON or copy snapshots from the question bank. Draft changes never alter existing published versions or historical results.
 
-No external resources have been deployed. Local development uses HTTP cookies; production requires HTTPS with same-site custom domains or a reverse proxy. Different provider domains require additional cookie and CSRF decisions before launch.
+Candidates discover exam type → category → published paper, read instructions, enter a nickname, separately opt into rankings, and begin. The server starts the timer. Answers autosave, recover after refresh/reconnection, and finalize manually or at timeout. Results and answer disclosure follow the published configuration. See [WORKFLOW.md](docs/WORKFLOW.md).
 
-## Shared paper categories
+## Samples and data preservation
 
-On Admin → Paper categories, manage the reusable category library at the top. In the assignment section below, choose an exam type, check its categories and save. Categories can be reused across exams. Existing categories and their original assignments are converted automatically on backend startup, preserving IDs/content/paper links. The configured database remains unchanged apart from additive assignment fields. You can repeat the preservation check from backend with `npm run categories:migrate`. Atlas transactions are required for assignment saves and paper creation (local MongoDB must run as a replica set). Categories containing papers cannot be unassigned.
+The existing two exam types and shared category assignments were preserved. Twelve sample paper drafts were populated with five original questions each (60 questions), English/Sinhala variants. They remain unpublished so an administrator can review them first. They are not official past-paper questions.
+
+Backend commands:
+
+- `npm run seed:sample-papers -- --dry-run`: preview two new sample metadata drafts per active assigned exam/category pair.
+- `npm run seed:sample-papers`: add missing sample drafts without overwriting papers.
+- `npm run seed:sample-questions`: fill only empty recognized sample drafts; authored questions are skipped.
+- `npm run categories:migrate`: repeatable category assignment preservation check.
+- `npm run categories:verify`: verify assignment transactions with an intentional rollback.
+
+Startup adds missing legacy draft/assignment fields and replaces the old category-only paper slug index with an exam/category/slug index. It never resets user collections. Use model collection names in migrations: Mongoose retains the existing singular `paper` collection.
+
+## Verification
+
+Root commands: `npm test`, `npm run lint`, `npm run build`, `npm run test:e2e`. Browser tests use installed Microsoft Edge; adjust the channel in playwright.config.js on other systems. Browser HTTP fixtures exercise UI behavior without changing user data.
+
+From backend, `npm run verify:exam-flow` performs real API/database checks in a randomly named isolated `exam_guru_verify_*` database and removes only that temporary database afterward. The database user must permit temporary database creation. Optionally set VERIFY_MONGODB_URI to a separate test-cluster URI. This does not reset the configured application database. A forced timeout can leave a temporary database for manual cleanup; the script logs that condition.
+
+## Deployment and current limits
+
+See [DEPLOYMENT.md](docs/DEPLOYMENT.md). Use an always-on backend for expiration sweeps. Current secure SameSite=Lax cookies require same-site custom domains or an API reverse proxy for production. Configure TRUST_PROXY only for your known hosting proxy chain. Rate limiting is process-local.
+
+Remaining release work includes complete secondary-screen Sinhala translations, CSV/Excel question import, additional discovery filters and analytics, operational backup/retention policies, durable audit guarantees and broader accessibility/load testing. Question import currently supports JSON; attempt export supports CSV. Guest session cookies expire after 90 days, but automatic attempt-record deletion is not enabled. No deployment or paid resource was created.

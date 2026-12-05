@@ -11,6 +11,13 @@ import {
   X,
   ExternalLink,
   LogOut,
+  Activity,
+  ChartNoAxesCombined,
+  ListChecks,
+  Image,
+  Settings2,
+  Users,
+  History,
 } from "lucide-react";
 import { Brand, Language } from "../../pages/Public";
 import { Button } from "../ui/Button";
@@ -18,10 +25,66 @@ import { useAdminCopy } from "../../locales/admin";
 import { errorMessage } from "../../services/api";
 import "./admin.css";
 const navigation = [
-  { to: "/admin", label: "dashboard", icon: LayoutDashboard },
-  { to: "/admin/exam-types", label: "examTypes", icon: Layers3 },
-  { to: "/admin/categories", label: "categories", icon: FolderOpen },
-  { to: "/admin/papers", label: "papers", icon: Files },
+  {
+    to: "/admin",
+    label: "dashboard",
+    icon: LayoutDashboard,
+    group: "overview",
+  },
+  {
+    to: "/admin/analytics",
+    label: "analytics",
+    icon: ChartNoAxesCombined,
+    group: "overview",
+  },
+  {
+    to: "/admin/exam-types",
+    label: "examTypes",
+    icon: Layers3,
+    group: "management",
+  },
+  {
+    to: "/admin/categories",
+    label: "categories",
+    icon: FolderOpen,
+    group: "management",
+  },
+  { to: "/admin/papers", label: "papers", icon: Files, group: "management" },
+  {
+    to: "/admin/question-bank",
+    label: "questionBank",
+    icon: ListChecks,
+    all: true,
+    group: "management",
+  },
+  {
+    to: "/admin/attempts",
+    label: "attempts",
+    icon: Activity,
+    group: "performance",
+  },
+  { to: "/admin/media", label: "media", icon: Image, group: "platform" },
+  {
+    to: "/admin/administrators",
+    label: "administrators",
+    icon: Users,
+    superOnly: true,
+    group: "platform",
+  },
+  {
+    to: "/admin/settings",
+    label: "settings",
+    icon: Settings2,
+    superOnly: true,
+    group: "platform",
+  },
+  {
+    to: "/admin/audit-logs",
+    label: "auditLogs",
+    icon: History,
+    superOnly: true,
+    group: "platform",
+  },
 ];
 export default function AdminLayout({ admin, canManage, logout, children }) {
   const { copy } = useAdminCopy();
@@ -29,8 +92,16 @@ export default function AdminLayout({ admin, canManage, logout, children }) {
   const [collapsed, setCollapsed] = useState(false);
   const dialog = useRef(null);
   const menuButton = useRef(null);
+  const visibleNavigation = navigation.filter(
+    (item, index) =>
+      index === 0 ||
+      item.all ||
+      (item.superOnly ? admin.role === "super_admin" : canManage),
+  );
   const current =
-    navigation.find((item) => item.to === location.pathname) || navigation[0];
+    navigation.find(
+      (item) => item.to !== "/admin" && location.pathname.startsWith(item.to),
+    ) || navigation[0];
   useEffect(() => {
     document.title = `Exam Guru | ${copy(current.label)}`;
   });
@@ -73,19 +144,17 @@ export default function AdminLayout({ admin, canManage, logout, children }) {
       </div>
       <nav className="workspace-navigation" aria-label={copy("workspace")}>
         <p className="navigation-group">{copy("overview")}</p>
-        {navigation
-          .filter((_, index) => index === 0 || canManage)
-          .map(({ to, label, icon: Icon }, index) => (
-            <div key={to}>
-              {index === 1 && (
-                <p className="navigation-group">{copy("management")}</p>
-              )}
-              <NavLink to={to} end title={copy(label)}>
-                <Icon size={20} />
-                <span>{copy(label)}</span>
-              </NavLink>
-            </div>
-          ))}
+        {visibleNavigation.map(({ to, label, icon: Icon, group }, index) => (
+          <div key={to}>
+            {index > 0 && group !== visibleNavigation[index - 1].group && (
+              <p className="navigation-group">{copy(group)}</p>
+            )}
+            <NavLink to={to} end={to === "/admin"} title={copy(label)}>
+              <Icon size={20} />
+              <span>{copy(label)}</span>
+            </NavLink>
+          </div>
+        ))}
       </nav>
       <div className="sidebar-bottom">
         <Link to="/" title={copy("viewSite")}>

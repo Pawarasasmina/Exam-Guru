@@ -1,37 +1,76 @@
-# REST API v1
+﻿# REST API v1
 
-Base URL: `/api/v1`. JSON errors use `{error}`; input errors also include safe `{path,message}` issues. Admin responses use Cache-Control: no-store. All writes require exact FRONTEND_URL Origin and X-Exam-Guru: 1. Cookies require credentials enabled.
+Base: /api/v1. JSON errors use `{error}`; validation also returns safe field/message issues. All writes require Origin matching FRONTEND_URL and X-Exam-Guru: 1. Credentials must be enabled. Administrator and attempt/review responses use Cache-Control: no-store. Authentication cookies are HttpOnly; production uses Secure/SameSite=Lax.
 
-| Method | Endpoint           | Behavior                                                                                 |
-| ------ | ------------------ | ---------------------------------------------------------------------------------------- |
-| GET    | /health            | 200 when MongoDB ready; 503 otherwise                                                    |
-| POST   | /admin/auth/login  | Email/password, rate-limited; sets HttpOnly session cookie; returns public administrator |
-| GET    | /admin/auth/me     | Authenticated active administrator, no password data                                     |
-| POST   | /admin/auth/logout | Revokes all administrator sessions and clears cookie; 204                                |
-| GET    | /admin/permissions | Super Admin only; role names                                                             |
+## Authentication
 
-| GET | /examinations | Published examinations; search, page, limit |
-| GET | /examinations/:slug | Published examination detail |
-| GET | /categories?examination=:id | Published categories beneath a published parent |
-| GET/POST | /admin/examinations | Super Admin/Content Manager list or create |
-| PUT | /admin/examinations/:id | Full validated examination update |
-| GET/POST | /admin/categories | Super Admin/Content Manager list or create |
-| PUT | /admin/categories/:id | Full validated category update; parent cannot change |
+| Method | Path               | Behavior                                                                 |
+| ------ | ------------------ | ------------------------------------------------------------------------ |
+| GET    | /health            | 200 if database ready, otherwise 503                                     |
+| POST   | /admin/auth/login  | Email/password → public administrator + JWT cookie                       |
+| GET    | /admin/auth/me     | Active administrator session                                             |
+| POST   | /admin/auth/logout | Revoke administrator sessions and clear cookie                           |
+| POST   | /guest             | Create/reuse owned random guest session cookie, no public identity token |
 
-Lists return items, total, page and pages; default limit 12, maximum 50. Admin lists also support status and category-parent filtering. Missing Sinhala content falls back to English. Archive through status; deletion is unavailable until dependency/history guards exist.
+## Content and assignments
 
-Unauthenticated requests receive 401; forbidden roles/origins 403; invalid bodies 400; conflicting slugs 409; unknown endpoints 404. Media, paper, guest, attempt, result, review, ranking, moderation and settings APIs are not implemented yet.
+| Method     | Path                                         | Behavior                                                           |
+| ---------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| GET        | /examinations                                | Published exam types; search/page/limit                            |
+| GET        | /examinations/:slug                          | Published localized detail                                         |
+| GET        | /categories?examination=:id                  | Published assigned categories beneath published parent             |
+| GET/POST   | /admin/examinations                          | Authorized list/create                                             |
+| PUT        | /admin/examinations/:id                      | Validated localized metadata update                                |
+| GET/POST   | /admin/categories                            | Shared library list/create, optional examination filter            |
+| PUT/DELETE | /admin/categories/:id                        | Update or delete unused category; referenced papers block deletion |
+| GET/PUT    | /admin/examinations/:id/category-assignments | Read/save `{categoryIds,revision}` atomically                      |
+| GET/POST   | /admin/papers                                | Paper list/create; draft metadata and references                   |
+| PUT        | /admin/papers/:id                            | Metadata update/archive/unpublish to draft; parents cannot move    |
 
-## Paper draft management
+Lists default to page size 12, max 50, and return items/total/page/pages. Slugs and IDs are validated; conflict 409, invalid input 400, unauthorized 401/403, absent content 404. Existing category assignments and legacy IDs are preserved. Paper slugs are unique within an exam/category combination.
 
-GET/POST `/admin/papers` and PUT `/admin/papers/:id` require Super Admin or Content Manager. Lists support search/status/examination/category and existing pagination. Payload includes localized title/description, slug, examination, category, language (en/si), durationMinutes (1–1440), optional year (1900–2200), coverImage, displayOrder and status (draft/archived only). Category must belong to the selected examination; parents are immutable on edit. No public paper or publication endpoint exists yet.
+## Builder and publication
 
-## Shared library and exam assignment
+| Method   | Path                      | Behavior                                                           |
+| -------- | ------------------------- | ------------------------------------------------------------------ |
+| GET      | /admin/papers/:id/builder | Metadata, config, questions and current revision                   |
+| PUT      | /admin/papers/:id/builder | `{revision,config,questions}` → incremented revision               |
+| POST     | /admin/papers/:id/publish | `{revision}` → immutable version/number and new draft revision     |
+| GET/POST | /admin/question-bank      | Paginated editable bank; validated question/language/tags/status   |
+| PUT      | /admin/question-bank/:id  | Update/archive; Question Editors can modify only their own entries |
 
-POST/PUT `/admin/categories` now accepts reusable localized category metadata without an examination. Existing legacy requests with an examination remain supported; new UI uses explicit assignments. GET `/admin/categories` lists the complete shared library with pagination; examination filtering returns only assigned categories. Public `/categories?examination=:id` requires a published parent and returns published assigned categories.
+Questions support single_mcq, multiple_mcq, short_answer and numerical. See validators/examination.js for exact config/question schemas. Publishing checks complete text/options/keys, accepted answers, marks/mode and published parent assignment. Draft saves permit incomplete content but not invalid types. There is no general PaperVersion update endpoint. JSON file import is client-side parsing followed by normal validated draft save; CSV/Excel question import is not implemented.
 
-GET `/admin/examinations/:id/category-assignments` returns `{categoryIds,revision}`. PUT accepts exactly `{categoryIds:[ObjectId],revision:nonnegativeInteger}` and returns the saved IDs and incremented revision. Both require Super Admin/Content Manager. Save is atomic; unknown IDs return 400, stale revisions or removing a category with papers return 409. Paper creation requires category membership in the selected exam and uses the same exam revision to serialize against assignment changes.
+## Candidate workflow
 
-## Delete a shared category
+| Method | Path                                 | Behavior                                                                        |
+| ------ | ------------------------------------ | ------------------------------------------------------------------------------- |
+| GET    | /papers?examination=:id&category=:id | Published summaries; page/search/language                                       |
+| GET    | /papers/:id                          | Safe version summary/config without questions or keys                           |
+| POST   | /papers/:id/attempts                 | `{nickname,acknowledged:true,consent}` → create/resume owned attempt            |
+| GET    | /attempts/:id                        | Recover saved state; lazily finalize timeout                                    |
+| PATCH  | /attempts/:id                        | `{revision,answer?,flagged?,navigateTo?}`; only current accessible question     |
+| POST   | /attempts/:id/submit                 | Idempotent atomic backend marking                                               |
+| GET    | /attempts/:id/review                 | Finalized owned review; keys/explanations omitted when disclosure disabled      |
+| GET    | /leaderboards                        | Directory of published enabled paper leaderboards                               |
+| GET    | /papers/:id/leaderboard?version=:id  | Top 10 best consenting attempt per guest; optional ownRank through guest cookie |
+| GET    | /sitemap.xml                         | Published public URLs; proxy this as the frontend sitemap when deploying        |
+| GET    | /settings                            | Validated public platform text/contact only                                     |
 
-DELETE `/admin/categories/:id` requires Super Admin or Content Manager and normal write-origin protection. Returns 204 after deleting an unused shared category, 404 if absent, or 409 if any paper references it. Deletion, paper-reference validation and assigned-exam revision updates run in a MongoDB transaction. Paper creation writes the category record inside its transaction to serialize against concurrent deletion. Categories containing papers can be archived instead.
+Active attempts expose only the current question's public fields/options and the candidate's own answers/state. No guest hashes, answer keys or explanations are exposed. Server deadlines, revisions, navigation, limits and cooldowns are authoritative. Late/stale/finalized updates return 409; other guests receive 404. Attempts are comparable only within their original version. Answer text uses NFC/whitespace/case matching; numerical blanks/nonfinite values are never treated as zero. Results are rounded to two decimals and minimum final marks are zero.
+
+## Supporting administration
+
+| Method   | Path                           | Access and behavior                                                                    |
+| -------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| GET      | /admin/attempts                | Super Admin/Content Manager; actual candidate history, pagination                      |
+| PATCH    | /admin/attempts/:id/moderation | Super Admin; `{excluded,hiddenNickname,reason}`, stores history separately from result |
+| GET      | /admin/attempt-export          | Authorized CSV up to 10,000 rows; formula prefixes neutralized; no guest tokens        |
+| GET      | /admin/analytics?days=30       | Authorized all-time metrics + date-filtered Sri Lanka activity trend                   |
+| GET/POST | /admin/media                   | Authorized list/multipart image upload; Cloudinary required for upload                 |
+| GET/PUT  | /admin/settings                | Super Admin; `{value:{contactEmail,about,privacy,terms},revision}`                     |
+| GET/POST | /admin/administrators          | Super Admin; list public account fields or create bcrypt account                       |
+| PATCH    | /admin/administrators/:id      | Super Admin; active/role change, session revocation and last-admin guard               |
+| GET      | /admin/audit-logs              | Super Admin; paginated successful administrative write metadata                        |
+
+Content Managers cannot manage accounts/settings/audit. Question Editors access only the question bank and their own bank edits. Image uploads accept PNG/JPEG/WebP up to 5 MB and verify signature before upload. Missing Cloudinary config returns 503; existing image URLs remain usable. Audit bodies do not include passwords, tokens or request payloads.

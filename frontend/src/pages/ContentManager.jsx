@@ -167,7 +167,7 @@ export default function ContentManager({ kind = "examinations" }) {
         description,
         coverImage,
         displayOrder,
-        status,
+        status: isPaper && status === "published" ? "draft" : status,
         ...(kind === "examinations"
           ? {
               shortDescription: item.shortDescription,
@@ -784,6 +784,14 @@ export default function ContentManager({ kind = "examinations" }) {
                               to={`/admin/categories?examination=${item._id}`}
                             >
                               {copy("categories")}
+                            </Link>
+                          )}
+                          {isPaper && (
+                            <Link
+                              className="table-related"
+                              to={`/admin/papers/${item._id}/build`}
+                            >
+                              {si ? "ප්‍රශ්න නිර්මාණය" : "Build examination"}
                             </Link>
                           )}
                         </td>

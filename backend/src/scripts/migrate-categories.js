@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { parseEnv } from "../config/env.js";
 import { migrateCategoryAssignments } from "../services/category-migration.js";
+import { Paper } from "../models/Paper.js";
 const deadline = setTimeout(() => {
   console.error(
     "Database connection or conversion timed out. The conversion is safe to rerun.",

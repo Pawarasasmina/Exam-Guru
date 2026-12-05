@@ -9,12 +9,21 @@ import { authService, publicAdmin } from "./services/auth.js";
 import { checkOrigin, requireAdmin, requireRole } from "./middleware/auth.js";
 import { asyncRoute, HttpError } from "./utils/errors.js";
 import { contentRoutes } from "./routes/content.js";
+import { examinationRoutes } from "./routes/examination.js";
+import { resourceRoutes } from "./routes/resources.js";
+import { AuditLog } from "./models/Resources.js";
 export function createApp(
   env,
-  { auth = authService(env), ready = () => false, logging = true } = {},
+  {
+    auth = authService(env),
+    ready = () => false,
+    logging = true,
+    onError,
+  } = {},
 ) {
   const app = express();
   app.disable("x-powered-by");
+  if (env.TRUST_PROXY) app.set("trust proxy", env.TRUST_PROXY);
   if (logging)
     app.use(
       pinoHttp({
@@ -31,7 +40,7 @@ export function createApp(
   app.use(
     helmet(),
     cors({ origin: env.FRONTEND_URL, credentials: true }),
-    express.json({ limit: "100kb" }),
+    express.json({ limit: "2mb" }),
     cookieParser(),
   );
   app.get("/api/v1/health", (_req, res) =>
@@ -54,6 +63,23 @@ export function createApp(
     res.set("Cache-Control", "no-store");
     next();
   });
+  app.use("/api/v1/admin", (req, res, next) => {
+    res.on("finish", () => {
+      if (
+        AuditLog.db.readyState === 1 &&
+        req.admin &&
+        !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
+        res.statusCode < 400
+      )
+        AuditLog.create({
+          admin: req.admin._id,
+          method: req.method,
+          path: req.originalUrl.split("?")[0],
+          status: res.statusCode,
+        }).catch(() => req.log?.error("Audit event could not be recorded"));
+    });
+    next();
+  });
   app.post(
     "/api/v1/admin/auth/login",
     rateLimit({ windowMs: 900000, limit: 10 }),
@@ -66,6 +92,7 @@ export function createApp(
         .strict()
         .parse(req.body);
       const result = await auth.login(email, password);
+      req.admin = result.admin;
       res
         .cookie("admin_session", result.token, cookie)
         .json({ admin: publicAdmin(result.admin) });
@@ -91,13 +118,22 @@ export function createApp(
         roles: ["super_admin", "content_manager", "question_editor"],
       }),
   );
+  app.use("/api/v1", examinationRoutes(env, auth));
+  app.use("/api/v1", resourceRoutes(auth));
   app.use("/api/v1", contentRoutes(auth));
   app.use((_req, _res, next) => next(new HttpError(404, "Endpoint not found")));
   app.use((err, req, res, _next) => {
+    onError?.(err);
     if (err.type === "entity.parse.failed")
       return res.status(400).json({ error: "Malformed JSON body" });
     if (err.code === 11000)
-      return res.status(409).json({ error: "This slug is already in use" });
+      return res
+        .status(409)
+        .json({
+          error: err.keyPattern?.email
+            ? "This administrator email is already in use"
+            : "This slug is already in use",
+        });
     if (err.name === "VersionError")
       return res
         .status(409)

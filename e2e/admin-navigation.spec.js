@@ -76,13 +76,17 @@ test("admin sidebar separates pages and creates a paper under its exam type and 
     page.getByRole("heading", { name: "Exam types", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Banking Exams", { exact: true })).toBeVisible();
-  await page.getByRole('table').getByRole('link', { name: 'Paper categories', exact: true }).click();
+  await page
+    .getByRole("table")
+    .getByRole("link", { name: "Paper categories", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/admin\/categories\?examination=/);
   await nav
     .getByRole("link", { name: "Examination papers", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Create paper draft", exact: true })
+    .first()
     .click();
   await page.getByLabel("Exam type", { exact: true }).selectOption(exam._id);
   await page

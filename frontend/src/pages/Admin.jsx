@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect, lazy } from "react";
 import {
   Link,
   useNavigate,
@@ -20,6 +20,9 @@ import ContentManager from "./ContentManager";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "./AdminDashboard";
 import CategoryAssignments from "./CategoryAssignments";
+import PaperBuilder from "./PaperBuilder";
+import AdminAttempts from "./AdminAttempts";
+const AdminResources = lazy(() => import("./AdminResources"));
 const schema = z.object({
   email: z.email("Enter a valid email address"),
   password: z.string().min(1, "Enter your password").max(128),
@@ -183,6 +186,42 @@ export default function Admin() {
   return (
     <AdminLayout admin={session.data} canManage={canManage} logout={logout}>
       <Routes>
+        <Route
+          path="question-bank"
+          element={<AdminResources screen="question-bank" />}
+        />
+        {["analytics", "media"].map((screen) => (
+          <Route
+            key={screen}
+            path={screen}
+            element={
+              canManage ? <AdminResources screen={screen} /> : restricted
+            }
+          />
+        ))}
+        {["settings", "audit-logs", "administrators"].map((screen) => (
+          <Route
+            key={screen}
+            path={screen}
+            element={
+              session.data.role === "super_admin" ? (
+                <AdminResources screen={screen} />
+              ) : (
+                restricted
+              )
+            }
+          />
+        ))}
+        <Route
+          path="attempts"
+          element={
+            canManage ? <AdminAttempts role={session.data.role} /> : restricted
+          }
+        />
+        <Route
+          path="papers/:id/build"
+          element={canManage ? <PaperBuilder /> : restricted}
+        />
         <Route index element={<AdminDashboard canManage={canManage} />} />
         <Route path="login" element={<Navigate to="/admin" replace />} />
         <Route

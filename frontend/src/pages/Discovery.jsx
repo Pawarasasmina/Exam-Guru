@@ -1,3 +1,4 @@
+import { usePageMetadata } from "../hooks/usePageMetadata";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ export default function Discovery() {
       ).data,
   });
   const error = exam.error || list.error;
+  usePageMetadata(local(exam.data?.title) || t("examinations"));
   return (
     <section className="container section">
       <div className="breadcrumbs">
@@ -106,11 +108,12 @@ export default function Discovery() {
                   <h2>{local(item.title)}</h2>
                   <p>{local(item.shortDescription || item.description)}</p>
                   {slug ? (
-                    <p className="status-note">
-                      {si
-                        ? "ප්‍රශ්න පත්‍ර ඉදිරියේදී ලබා ගත හැක."
-                        : "Paper discovery will be available in the paper-builder phase."}
-                    </p>
+                    <Link
+                      className="button secondary"
+                      to={`/examinations/${slug}/categories/${item._id}`}
+                    >
+                      {si ? "ප්‍රශ්න පත්‍ර බලන්න" : "Explore papers"}
+                    </Link>
                   ) : (
                     <Link
                       className="button secondary"

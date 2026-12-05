@@ -1,6 +1,7 @@
 ﻿import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 const en = {
+  leaderboards: "Leaderboards",
   home: "Home",
   examinations: "Examinations",
   about: "About",
@@ -51,6 +52,7 @@ const en = {
   hide: "Hide password",
 };
 const si = {
+  leaderboards: "ශ්‍රේණිගත කිරීම්",
   home: "මුල් පිටුව",
   examinations: "විභාග",
   about: "අප ගැන",

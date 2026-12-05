@@ -1,9 +1,15 @@
-# Deployment preparation
+﻿# Deployment preparation
 
-No deployment has been performed. Frontend: Vercel root `frontend`, install `npm ci`, build `npm run build`, output `dist`; SPA rewrites provided in vercel.json. Configure VITE_API_BASE_URL at build time. Backend: always-on Render Node service rooted at `backend`, `npm ci`, `npm start`, health path `/api/v1/health`.
+No deployment has been performed and no paid resources were created.
 
-Configure MongoDB Atlas credentials and network allowlist, independent strong JWT and guest secrets, NODE_ENV=production and the exact HTTPS FRONTEND_URL. Supply Cloudinary credentials only when the upload implementation is complete. Never place backend secrets in VITE variables.
+Frontend Vercel: root frontend, `npm ci`, `npm run build`, output dist. SPA rewrites are in frontend/vercel.json. Configure VITE_API_BASE_URL at build time. Static metadata, robots rules and per-page canonical/Open Graph metadata are included. Proxy the API sitemap endpoint /api/v1/sitemap.xml to a public sitemap URL and submit that actual hosted URL after deployment.
 
-Prefer frontend/backend subdomains under one owned site or an API reverse proxy. The current SameSite=Lax cookie intentionally does not support unrelated cross-site provider domains. Do not simply switch it to None without testing third-party cookie limitations and retaining strict CSRF origin/header protection. Set trusted proxy configuration explicitly for the actual host before relying on IP rate limits behind a reverse proxy.
+Backend Render/compatible always-on Node service: root backend, `npm ci`, `npm start`, health /api/v1/health. Use Node 24.15+, NODE_ENV=production, valid Atlas replica-set credentials/network permissions, independent strong JWT/guest secrets and an exact HTTPS FRONTEND_URL. The server initializes indexes and safe legacy revisions before listening. Expired attempts finalize through a periodic persisted-deadline sweep and lazy access; use an always-on backend.
 
-Release blockers: unimplemented product phases, no Atlas integration run, no browser QA, process-local rate limiting, no operational retention/backup policy, no examination expiration worker yet. There are no published media endpoints or Cloudinary integration. Do not call this build production-ready.
+Configure Cloudinary variables only in backend environment. Never expose secrets through VITE variables. Keep initial administrator password only for account creation and remove it afterward. Do not commit .env files or backup copies.
+
+Prefer same-site frontend/API custom domains or a reverse proxy. Current Secure/HttpOnly/SameSite=Lax cookies intentionally do not support unrelated third-party hosting domains. Do not switch cookie settings without retaining origin/header CSRF validation and testing browser cookie restrictions. TRUST_PROXY defaults to 0; set only the known number of trusted proxy hops for the actual deployment, rather than trusting arbitrary forwarded headers.
+
+Transactions are required. Startup adds missing guest/category/paper revision state and replaces the old category-only slug index with the correct exam/category/slug unique index after creating the replacement. Existing IDs/content remain intact. Mongoose Paper uses the existing singular paper collection; migrations reference the model collection.
+
+Before launch: configure/test real uploads; complete remaining translations/import/filter requirements; verify production cookies, accessibility and load; establish backup, retention and durable audit policies. Rate limiting is process-local, audit writes are post-response with failure logging, and attempt-record retention is not automated. These are documented release limits, not completed production guarantees. See IMPLEMENTATION_PLAN.md.
