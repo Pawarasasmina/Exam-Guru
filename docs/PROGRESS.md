@@ -14,6 +14,8 @@ Verification: all 73 unit/service tests and ESLint passed. Live public API retur
 
 ## Current working flow
 
+2026-12-05: added the requested “by neuriOx IT” credit to the shared public footer, preserving existing links and disclaimer. Text-only change; no database or environment changes.
+
 2026-12-05: user deployed backend at https://exam-guru-api.onrender.com. Verified /api/v1/health returns ready and /api/v1/examinations returns three existing exam types including SLAS. Updated frontend/vercel.json locally with an /api/:path* reverse proxy to this backend before the SPA fallback, which excludes API/assets paths. Production frontend build passed. These local changes still need pushing and a Vercel deployment; VITE_API_BASE_URL must be /api/v1 and backend FRONTEND_URL must be https://examguru-web.vercel.app. No backend settings or deployed frontend were changed by the agent.
 
 2026-12-05 deployment troubleshooting: live GET https://examguru-web.vercel.app/api/v1/examinations returned HTTP 200 text/html containing index.html, confirming the missing API proxy. Local frontend/vercel.json still contains only the SPA fallback. Requested the public Render URL before configuring its destination; no hosted settings changed. Added frontend API response validation to reject nonempty text/HTML responses so query error states render instead of crashing the homepage; empty 204 responses and Blob exports remain supported. Frontend tests (9), lint and production build passed before the final empty-string compatibility refinement; rechecked afterward. Proxy/backend connectivity and production sessions still require the actual Render URL and redeployment.

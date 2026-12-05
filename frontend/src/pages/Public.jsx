@@ -67,7 +67,7 @@ export function PublicLayout() {
           </div>
         </div>
         <div className="container footer-bottom">
-          © {new Date().getFullYear()} Exam Guru.{" "}
+          © {new Date().getFullYear()} Exam Guru. by neuriOx IT.{" "}
           <span>{t("independent")}</span>
         </div>
       </footer>
