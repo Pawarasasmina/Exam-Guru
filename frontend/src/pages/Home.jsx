@@ -6,8 +6,8 @@ import {
   Target,
   ChartNoAxesCombined,
   Check,
-  Sparkles,
   GraduationCap,
+  ArrowUpRight,
 } from "lucide-react";
 import { motion as Motion } from "motion/react";
 import PublicHighlights from "../components/public/PublicHighlights";
@@ -51,42 +51,37 @@ export default function Home() {
           transition={{ duration: 0.6 }}
           aria-hidden="true"
         >
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="art-spark">
-            <Sparkles size={25} />
-          </div>
           <div className="study-card">
             <div className="study-card-top">
               <span className="mini-logo">
                 <GraduationCap />
               </span>
-              <span>
-                THE NEXT STEP
-                <br />
-                <b>IS YOURS.</b>
-              </span>
+              <span className="study-card-kicker">EXAM GURU / FIELD NOTES</span>
             </div>
-            <div className="art-label">A FOCUSED MIND. A BRIGHTER FUTURE.</div>
-            <div className="book-stack">
-              <div className="book book-violet">KNOWLEDGE</div>
-              <div className="book book-white">
-                PRACTICE <span>✦</span>
+            <div className="worksheet-title">
+              <span>PREPARATION, WITH PURPOSE</span>
+              <strong>Make every<br />practice count.</strong>
+            </div>
+            <div className="worksheet-list">
+              <div>
+                <span>01</span>
+                <p>Choose your examination</p>
+                <Check size={16} />
               </div>
-              <div className="book book-indigo">POSSIBILITY</div>
+              <div>
+                <span>02</span>
+                <p>Practice with focus</p>
+                <Check size={16} />
+              </div>
+              <div>
+                <span>03</span>
+                <p>Learn from your results</p>
+                <ArrowUpRight size={16} />
+              </div>
             </div>
             <div className="art-baseline">
-              <span>Learn at your pace.</span>
-              <span>✦</span>
-            </div>
-          </div>
-          <div className="floating-note">
-            <span className="note-check">
-              <Check />
-            </span>
-            <div>
-              <b>One step closer.</b>
-              <small>Every practice makes progress.</small>
+              <span>Built for Sri Lankan candidates</span>
+              <span>EN / සිං</span>
             </div>
           </div>
         </Motion.div>

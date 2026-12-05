@@ -1,16 +1,10 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GraduationCap, Globe2 } from "lucide-react";
+import { Globe2 } from "lucide-react";
 export function Brand() {
   return (
     <Link className="brand" to="/" aria-label="Exam Guru home">
-      <span className="brand-icon">
-        <GraduationCap size={25} />
-      </span>
-      <span>
-        exam<span className="brand-light">guru</span>
-        <span className="brand-dot">.</span>
-      </span>
+      <img className="brand-image" src="/examguru%20logo.jpeg" alt="" />
     </Link>
   );
 }
