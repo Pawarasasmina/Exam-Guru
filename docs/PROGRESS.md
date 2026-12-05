@@ -2,6 +2,16 @@
 
 Updated 2026-12-05 (Asia/Colombo). Core end-to-end examination workflow and supporting administration are implemented. This does not mean every original production acceptance criterion is complete; see the remaining release work below and IMPLEMENTATION_PLAN.md. Preserve the working application and existing database.
 
+## SLAS four-paper publication — 2026-12-05
+
+At the user's explicit request, replaced the old sample drafts with four published SLAS Intelligence Model Papers under existing slas-examination / model-papers: Sinhala papers 1 and 2, English papers 1 and 2. Each uses its source modelPaper grouping in original question order: 50 questions, 100 marks, 90 minutes, 40% pass threshold, zero negative marking. All 100 questions per language are used exactly once across its two papers. Results/review/correct answers and retained explanations are enabled after finalization. These are original practice papers, not official past papers.
+
+Actual inventory contained 12 old sample drafts, not 100 papers. Verified no PaperVersion or Attempt references, saved a local backup to backups/papers-before-slas-1796461544933.json (ignored by Git), then deleted those 12 only after all four replacement papers were published and verified. Exactly four papers now remain; all 200 bank questions, exam types and category assignments are preserved. Existing environments were unchanged. The user explicitly authorized paper publication and draft removal, superseding the earlier instruction to leave samples unpublished.
+
+Added guarded backend/src/scripts/setup-slas-papers.js (default validation-only; --apply performs the requested replacement). Uses assignment-serialized transactional creation, existing publishPaper for immutable versions, exact snapshot/coverage checks, and historical-reference guards. Stops if unexpected authored drafts exist; never overwrites an existing replacement paper. This is a one-time setup command, not an automatic seed/startup action.
+
+Verification: all 73 unit/service tests and ESLint passed. Live public API returned all four published SLAS model papers, each 50 questions/100 marks/5400 seconds. Guarded isolated real-database/API workflow verification passed for answering, marking, ownership, key privacy, review, timeouts, publication/history and supporting administration; temporary verification database was cleaned without adding test attempts to the configured user database. No UI changes in this task, so the production build was not repeated.
+
 ## Current working flow
 
 Admin exam types → shared categories/assignments → paper details → settings/instructions → question builder/bank/JSON import → preview → immutable publication. Candidate discovery → instructions/nickname/separate leaderboard consent → owned timed attempt → autosave/recovery/navigation → backend finalization → results/review/sharing/retry → version-isolated leaderboard.
