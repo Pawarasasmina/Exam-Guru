@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../services/api";
+import ExamCover from "./ExamCover";
 export default function PublicHighlights() {
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
@@ -43,19 +43,13 @@ export default function PublicHighlights() {
         <p>Examinations will appear here once administrators publish them.</p>
       ) : (
         <div className="content-grid">
-          {query.data.items.map((exam) => (
+          {query.data.items.map((exam, index) => (
             <article className="content-card" key={exam._id}>
-              {exam.coverImage ? (
-                <img
-                  loading="lazy"
-                  src={exam.coverImage}
-                  alt={local(exam.title)}
-                />
-              ) : (
-                <div className="card-cover">
-                  <BookOpen size={40} />
-                </div>
-              )}
+              <ExamCover
+                image={exam.coverImage}
+                title={exam.title?.en || local(exam.title)}
+                index={index}
+              />
               <div className="content-card-body">
                 <h3>{local(exam.title)}</h3>
                 <p>{local(exam.shortDescription)}</p>

@@ -2,6 +2,14 @@
 
 Updated 2026-12-05 (Asia/Colombo). Core end-to-end examination workflow and supporting administration are implemented. This does not mean every original production acceptance criterion is complete; see the remaining release work below and IMPLEMENTATION_PLAN.md. Preserve the working application and existing database.
 
+## UI redesign — 2026-12-05
+
+Completed the existing React application redesign without changing routes, API contracts, authentication, backend logic or examination state transitions. Added shared navy, ivory, royal-blue and restrained orange tokens; consistent Plus Jakarta Sans, Inter and Noto Sans Sinhala typography; refined public navigation, buttons, forms, cards, tables, focus states and loading surfaces. Replaced the homepage's purple floating-book art with an editorial study-sheet panel, aligned its headline and copy with the live timed-practice workflow, and kept all homepage discovery API-backed with no invented metrics. Examination cards use the uploaded banking, government and SLAS images from `frontend/public`; the uploaded Exam Guru logo now appears in the shared public, admin and candidate brand. The homepage examination-highlight area alone has a pale blue background to separate it from the ivory page. Existing admin navigation, management screens, candidate question workspace, results and review share the new system and responsive treatment, including the tested mobile drawer and reduced-motion behavior.
+
+No photography assets were present in frontend/public, so no external stock imagery or new dependency was introduced; current uploaded cover images remain supported, and fallback artwork is purpose-built vector iconography. Existing database records, API integrations and environment files were not changed.
+
+Verification: `npm test` passed (65 backend tests + 1 skipped; 10 frontend tests), `npm run lint` passed, `npm run build` passed, and all 9 Playwright end-to-end workflows passed, including mobile widths, admin paper creation, examination completion/recovery/review and language switching. The public homepage was visually checked at desktop and mobile widths. An initial parallel test run hit local server/tooling setup failures; after restoring the locked test binding and running the browser suite serially against the verified frontend server, all checks passed.
+
 ## SLAS four-paper publication — 2026-12-05
 
 At the user's explicit request, replaced the old sample drafts with four published SLAS Intelligence Model Papers under existing slas-examination / model-papers: Sinhala papers 1 and 2, English papers 1 and 2. Each uses its source modelPaper grouping in original question order: 50 questions, 100 marks, 90 minutes, 40% pass threshold, zero negative marking. All 100 questions per language are used exactly once across its two papers. Results/review/correct answers and retained explanations are enabled after finalization. These are original practice papers, not official past papers.

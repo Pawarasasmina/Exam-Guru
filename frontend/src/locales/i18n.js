@@ -8,10 +8,10 @@ const en = {
   explore: "Explore examinations",
   tagline: "Prepare smarter. Achieve more.",
   badge: "YOUR NEXT CHAPTER STARTS HERE",
-  title: "A little practice.",
-  titleAccent: "A bigger future.",
+  title: "Make your next exam",
+  titleAccent: "count.",
   intro:
-    "Build confidence for your next competitive examination. Focused practice, clear feedback, and a better way forward — in Sinhala and English.",
+    "Focused practice, meaningful feedback and a smarter way to prepare for Sri Lanka's competitive examinations.",
   free: "Free to learn. Built for Sri Lanka.",
   how: "Make every practice count",
   step1: "Find your examination",
@@ -22,7 +22,7 @@ const en = {
   detail3: "Review your answers and turn feedback into your next step.",
   preparing: "Your next step starts here",
   preparingText:
-    "Explore published examinations and categories. Timed practice papers will follow as the examination engine is implemented.",
+    "Choose a published paper, practice against a server-managed time limit and use your results to plan what comes next.",
   independent:
     "An independent examination preparation platform. Not affiliated with any government examination authority.",
   aboutText:
@@ -73,7 +73,7 @@ const si = {
   detail3: "පිළිතුරු සමාලෝචනය කර දැනුම වර්ධනය කරගන්න.",
   preparing: "ඔබේ පුහුණු අවකාශය සකස් වෙමින් පවතී",
   preparingText:
-    "ප්‍රකාශිත විභාග සහ කාණ්ඩ සොයන්න. කාල සීමා සහිත පුහුණු ප්‍රශ්න පත්‍ර ඉදිරියේදී එක් කෙරේ.",
+    "ප්‍රකාශිත ප්‍රශ්න පත්‍රයක් තෝරා, සේවාදායකය මගින් පාලනය වන කාල සීමාවක් තුළ පුහුණු වී, ඊළඟ පියවර සඳහා ඔබේ ප්‍රතිඵල භාවිතා කරන්න.",
   independent: "ස්වාධීන විභාග පුහුණු වේදිකාවකි. රජයේ විභාග ආයතනයක් සමඟ සම්බන්ධ නොවේ.",
   aboutText:
     "ශ්‍රී ලංකාවේ තරග විභාග සඳහා පහසුවෙන් සූදානම් වීමට Exam Guru ගොඩනැගෙමින් පවතී. අපේක්ෂක ලියාපදිංචිය හෝ දායකත්වයක් අවශ්‍ය නොවේ.",

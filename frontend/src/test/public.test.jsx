@@ -5,7 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "../locales/i18n";
 import i18n from "../locales/i18n";
-import { Language, About } from "../pages/Public";
+import { Brand, Language, About } from "../pages/Public";
+import ExamCover from "../components/public/ExamCover";
 afterEach(() => {
   cleanup();
   i18n.changeLanguage("en");
@@ -39,5 +40,31 @@ describe("public foundation", () => {
     expect(
       screen.getByText(/Not affiliated with any government/),
     ).toBeInTheDocument();
+  });
+  it("uses the uploaded brand logo and matching examination photos", () => {
+    render(
+      <MemoryRouter>
+        <Brand />
+        <ExamCover
+          title="Banking Examinations"
+          image="https://example.com/duplicate-cover.jpg"
+        />
+        <ExamCover title="Government Competitive Examinations" />
+        <ExamCover title="Sri Lanka Administrative Service (SLAS) Examination" />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("link", { name: "Exam Guru home" }).querySelector("img"))
+      .toHaveAttribute("src", "/examguru%20logo.jpeg");
+    expect(screen.getByAltText("Banking Examinations")).toHaveAttribute(
+      "src",
+      "/bank%20exam.jpeg",
+    );
+    expect(
+      screen.getByAltText("Government Competitive Examinations"),
+    ).toHaveAttribute("src", "/goverment%20exam.jpeg");
+    expect(
+      screen.getByAltText("Sri Lanka Administrative Service (SLAS) Examination"),
+    ).toHaveAttribute("src", "/slas%20exam.jpeg");
   });
 });

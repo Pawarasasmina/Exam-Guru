@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { BookOpen, Search } from "lucide-react";
 import { api, errorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
+import ExamCover from "../components/public/ExamCover";
 export default function Discovery() {
   const { slug } = useParams();
   const { i18n, t } = useTranslation();
@@ -91,19 +92,13 @@ export default function Discovery() {
       ) : (
         <>
           <div className="content-grid">
-            {list.data?.items.map((item) => (
+            {list.data?.items.map((item, index) => (
               <article className="content-card" key={item._id}>
-                {item.coverImage ? (
-                  <img
-                    src={item.coverImage}
-                    alt={local(item.title)}
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="card-cover">
-                    <BookOpen size={42} strokeWidth={1.4} />
-                  </div>
-                )}
+                <ExamCover
+                  image={item.coverImage}
+                  title={item.title?.en || local(item.title)}
+                  index={index}
+                />
                 <div className="content-card-body">
                   <h2>{local(item.title)}</h2>
                   <p>{local(item.shortDescription || item.description)}</p>

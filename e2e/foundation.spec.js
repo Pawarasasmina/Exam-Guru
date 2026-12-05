@@ -4,7 +4,7 @@ test("homepage fits the requested device widths and switches language", async ({
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "A little practice.",
+    "Make your next exam",
   );
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
