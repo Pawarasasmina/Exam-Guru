@@ -4,6 +4,8 @@ const questionSchema = new mongoose.Schema(
     question: { type: mongoose.Schema.Types.Mixed, required: true },
     language: { type: String, enum: ["en", "si"], default: "en" },
     tags: [String],
+    importKey: { type: String },
+    source: { type: mongoose.Schema.Types.Mixed },
     status: { type: String, enum: ["draft", "archived"], default: "draft" },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -19,6 +21,7 @@ const questionSchema = new mongoose.Schema(
   { timestamps: true },
 );
 questionSchema.index({ status: 1, language: 1, createdAt: -1 });
+questionSchema.index({ importKey: 1 }, { unique: true, sparse: true });
 export const BankQuestion = mongoose.model("BankQuestion", questionSchema);
 const mediaSchema = new mongoose.Schema(
   {

@@ -99,7 +99,12 @@ function Review({ id }) {
                       ? `${item.acceptedValue} ± ${item.tolerance}`
                       : item.acceptedAnswers.join(" / ")}
                 </p>
-                {item.explanation && <p>{item.explanation}</p>}
+                {item.explanation && (
+                  <div>
+                    <b>Explanation / Reasoning</b>
+                    <p style={{ whiteSpace: "pre-line" }}>{item.explanation}</p>
+                  </div>
+                )}
               </div>
             )}
             <span className="sr-only">Review item {index + 1}</span>

@@ -1,0 +1,1922 @@
+{
+  "reviewDate": "2026-12-05",
+  "databaseWrites": 0,
+  "existingBankEntriesAtReadOnlyCheck": 0,
+  "existingBankDuplicateMatches": 0,
+  "summary": {
+    "records": 200,
+    "languagePairs": 100,
+    "perLanguage": {
+      "single_mcq": 67,
+      "short_answer": 33
+    },
+    "allShortAnswersNumeric": true,
+    "marksPerQuestion": 2,
+    "missingRequiredSourceData": 0
+  },
+  "conversion": {
+    "mcq": "single_mcq",
+    "question": "text",
+    "correctOptionId": "correctOptionIds (one-element array)",
+    "language": "bank record language",
+    "category": "topic tags, not paper category assignment",
+    "negativeMarks": "not supplied; default 0 if agreed",
+    "difficulty": "preserve as a tag; no dedicated difficulty field in current bank",
+    "solutionSteps": "retain with explanation or provenance; do not silently discard",
+    "officialGazette": "unverified source metadata, not proof of official question provenance"
+  },
+  "decisionsBeforeImport": [
+    "Keep numeric responses as exact short-answer strings, or convert to numerical with acceptedValue and zero tolerance (recommended).",
+    "Keep all entries draft with negativeMarks=0 unless a different marking rule is requested.",
+    "Review the three wording items; no originals were edited."
+  ],
+  "contentWarnings": [
+    {
+      "id": "SLAS-IQ-2026-004",
+      "languages": [
+        "en",
+        "si"
+      ],
+      "severity": "wording_review",
+      "issue": "Being permitted to enter and actually entering are different premises. The intended answer assumes authorized entry.",
+      "suggestedEnglish": "Entry to a warehouse is permitted only with a permit. Kamal was permitted to enter the warehouse. What must be true?"
+    },
+    {
+      "id": "SLAS-IQ-2026-005",
+      "languages": [
+        "si"
+      ],
+      "severity": "wording_review",
+      "issue": "Clarify neither activity, rather than potentially not both activities. The English version already says neither.",
+      "suggestedMeaning": "How many people do not do either activity?"
+    },
+    {
+      "id": "SLAS-IQ-2026-020",
+      "languages": [
+        "en",
+        "si"
+      ],
+      "severity": "wording_review",
+      "issue": "Specify increases compared with the preceding month shown; the month before January is not supplied.",
+      "suggestedEnglish": "Comparing each month with the preceding month shown, in which month was the largest increase recorded?"
+    }
+  ],
+  "files": [
+    {
+      "file": "D:/exam-guru-slas-iq-100-en.json",
+      "sha256": "d3ae392dee37b778b2450e846bbe4b9beefdc51a3d7162174bfd35020779f805",
+      "language": "en",
+      "count": 100,
+      "convertedSchemaValid": true,
+      "shortAnswerCalculationsChecked": 33,
+      "numericAnswerMismatches": [],
+      "modelPaperSizes": [
+        {
+          "number": 1,
+          "questions": 50,
+          "marks": 100
+        },
+        {
+          "number": 2,
+          "questions": 50,
+          "marks": 100
+        }
+      ],
+      "records": [
+        {
+          "sourceId": "SLAS-IQ-2026-001",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-002",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-003",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-004",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": [
+            "Being permitted to enter and actually entering are different premises. The intended answer assumes authorized entry."
+          ]
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-005",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-006",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-007",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-008",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-009",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-010",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-011",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-012",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-013",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-014",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-015",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-016",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-017",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-018",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-019",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-020",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": [
+            "Specify increases compared with the preceding month shown; the month before January is not supplied."
+          ]
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-021",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-022",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-023",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-024",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-025",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-026",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-027",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-028",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-029",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-030",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-031",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-032",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-033",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-034",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-035",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-036",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-037",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-038",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-039",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-040",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-041",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-042",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-043",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-044",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-045",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-046",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-047",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-048",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-049",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-050",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-051",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-052",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-053",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-054",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-055",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-056",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-057",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-058",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-059",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-060",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-061",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-062",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-063",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-064",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-065",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-066",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-067",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-068",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-069",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-070",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-071",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-072",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-073",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-074",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-075",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-076",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-077",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-078",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-079",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-080",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-081",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-082",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-083",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-084",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-085",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-086",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-087",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-088",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-089",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-090",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-091",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-092",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-093",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-094",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-095",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-096",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-097",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-098",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-099",
+          "language": "en",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-100",
+          "language": "en",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        }
+      ]
+    },
+    {
+      "file": "D:/exam-guru-slas-iq-100.json",
+      "sha256": "35dcb7963401800a06e41fca63cc79ebb232cacb0b67ef9f811accfa11b24c15",
+      "language": "si",
+      "count": 100,
+      "convertedSchemaValid": true,
+      "shortAnswerCalculationsChecked": 33,
+      "numericAnswerMismatches": [],
+      "modelPaperSizes": [
+        {
+          "number": 1,
+          "questions": 50,
+          "marks": 100
+        },
+        {
+          "number": 2,
+          "questions": 50,
+          "marks": 100
+        }
+      ],
+      "records": [
+        {
+          "sourceId": "SLAS-IQ-2026-001",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-002",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-003",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-004",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": [
+            "Being permitted to enter and actually entering are different premises. The intended answer assumes authorized entry."
+          ]
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-005",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": [
+            "Clarify neither activity, rather than potentially not both activities. The English version already says neither."
+          ]
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-006",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-007",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-008",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-009",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-010",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-011",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-012",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-013",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-014",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-015",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-016",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-017",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-018",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-019",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-020",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": [
+            "Specify increases compared with the preceding month shown; the month before January is not supplied."
+          ]
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-021",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-022",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-023",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-024",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-025",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-026",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-027",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-028",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-029",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-030",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-031",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-032",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-033",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-034",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-035",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-036",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-037",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-038",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-039",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-040",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-041",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-042",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-043",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-044",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-045",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-046",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-047",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-048",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-049",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-050",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-051",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-052",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-053",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-054",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-055",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-056",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-057",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-058",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-059",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-060",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-061",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-062",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-063",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-064",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-065",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-066",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-067",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-068",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-069",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-070",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-071",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-072",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-073",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-074",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-075",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-076",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-077",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-078",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-079",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-080",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-081",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-082",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-083",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-084",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-085",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-086",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-087",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-088",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-089",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-090",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-091",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-092",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-093",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-094",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-095",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-096",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-097",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-098",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-099",
+          "language": "si",
+          "mappedType": "short_answer",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": true,
+          "contentWarnings": []
+        },
+        {
+          "sourceId": "SLAS-IQ-2026-100",
+          "language": "si",
+          "mappedType": "single_mcq",
+          "requiredDataMissing": [],
+          "validationErrors": [],
+          "numericResponse": false,
+          "contentWarnings": []
+        }
+      ]
+    }
+  ]
+}
