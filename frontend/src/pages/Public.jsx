@@ -11,12 +11,13 @@ export function Brand() {
   );
 }
 export function Language() {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   return (
     <button
       className="language"
       onClick={() => i18n.changeLanguage(i18n.language === "si" ? "en" : "si")}
-      aria-label="Switch language"
+      aria-label={ui("Switch language")}
     >
       <Globe2 size={17} />
       {i18n.language === "si" ? "English" : "සිංහල"}

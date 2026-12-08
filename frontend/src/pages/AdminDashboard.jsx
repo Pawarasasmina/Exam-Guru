@@ -93,7 +93,7 @@ export default function AdminDashboard({ canManage }) {
                     </span>
                     <span
                       className="library-total"
-                      aria-label={`${copy(label)} total`}
+                      aria-label={ui(`${copy(label)} total`)}
                     >
                       {library.isPending
                         ? "…"

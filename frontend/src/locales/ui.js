@@ -322,7 +322,42 @@ export const sinhalaUi = {
 };
 
 Object.assign(sinhalaUi, {
-  "Question type": "ප්‍රශ්න වර්ගය", "Question image (optional)": "ප්‍රශ්න රූපය (විකල්ප)", "Options and correct answers": "විකල්ප සහ නිවැරදි පිළිතුරු", "Accepted answers": "පිළිගත් පිළිතුරු", "Explanation (shown only when disclosure is enabled)": "පැහැදිලි කිරීම (පෙන්වීමට අවසර ඇති විට පමණි)", "Move question up": "ප්‍රශ්නය ඉහළට ගෙන යන්න", "Move question down": "ප්‍රශ්නය පහළට ගෙන යන්න", "Duplicate question": "ප්‍රශ්නයේ පිටපතක් සාදන්න", "Delete question": "ප්‍රශ්නය මකන්න", "Enter a valid email address": "වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න", "Enter your password": "ඔබගේ මුරපදය ඇතුළත් කරන්න", "Show password": "මුරපදය පෙන්වන්න", "Hide password": "මුරපදය සඟවන්න", "Name": "නම", "Email": "ඊමේල් ලිපිනය", "Password": "මුරපදය", "About": "අප ගැන",
+  "Switch language": "භාෂාව වෙනස් කරන්න",
+  "Invalid email or password": "ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි",
+  "Please sign in": "කරුණාකර පිවිසෙන්න",
+  "Session expired": "සැසිය කල් ඉකුත් වී ඇත",
+  "Your guest session expired": "ඔබගේ බ්‍රවුසර සැසිය කල් ඉකුත් වී ඇත",
+  "Your guest session is missing. Start again from the paper page.":
+    "ඔබගේ බ්‍රවුසර සැසිය හමු නොවීය. ප්‍රශ්න පත්‍ර පිටුවෙන් නැවත ආරම්භ කරන්න.",
+  "You do not have permission for this action": "මෙම ක්‍රියාව සඳහා ඔබට අවසර නැත",
+  "Select valid answer options": "වලංගු පිළිතුරු විකල්ප තෝරන්න",
+  "Flagging is disabled": "සලකුණු කිරීම අක්‍රිය කර ඇත",
+  "Answer review is not available for this attempt":
+    "මෙම විභාග වාරය සඳහා පිළිතුරු සමාලෝචනය ලබාගත නොහැක",
+  "Leaderboard is disabled": "ලකුණු පුවරුව අක්‍රිය කර ඇත",
+  "Select an exam type and category": "විභාග වර්ගයක් සහ කාණ්ඩයක් තෝරන්න",
+  "Select an examination": "විභාගයක් තෝරන්න",
+  "Publish the parent examination first":
+    "පළමුව අදාළ විභාග වර්ගය ප්‍රකාශයට පත් කරන්න",
+  "My Exam Guru result": "මගේ Exam Guru ප්‍රතිඵලය",
+  "Question type": "ප්‍රශ්න වර්ගය",
+  "Question image (optional)": "ප්‍රශ්න රූපය (විකල්ප)",
+  "Options and correct answers": "විකල්ප සහ නිවැරදි පිළිතුරු",
+  "Accepted answers": "පිළිගත් පිළිතුරු",
+  "Explanation (shown only when disclosure is enabled)":
+    "පැහැදිලි කිරීම (පෙන්වීමට අවසර ඇති විට පමණි)",
+  "Move question up": "ප්‍රශ්නය ඉහළට ගෙන යන්න",
+  "Move question down": "ප්‍රශ්නය පහළට ගෙන යන්න",
+  "Duplicate question": "ප්‍රශ්නයේ පිටපතක් සාදන්න",
+  "Delete question": "ප්‍රශ්නය මකන්න",
+  "Enter a valid email address": "වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න",
+  "Enter your password": "ඔබගේ මුරපදය ඇතුළත් කරන්න",
+  "Show password": "මුරපදය පෙන්වන්න",
+  "Hide password": "මුරපදය සඟවන්න",
+  Name: "නම",
+  Email: "ඊමේල් ලිපිනය",
+  Password: "මුරපදය",
+  About: "අප ගැන",
   Analytics: "විශ්ලේෂණ",
   "Understand preparation through real activity and results.":
     "සැබෑ ක්‍රියාකාරකම් සහ ප්‍රතිඵල මඟින් පුහුණුව විශ්ලේෂණය කරන්න.",
@@ -419,6 +454,7 @@ export function translateUiText(value, si) {
   const translated = Object.hasOwn(sinhalaUi, key) ? sinhalaUi[key] : undefined;
   if (!translated) {
     const patterns = [
+      [/^(.+) total$/u, (_, label) => `${label} මුළු ගණන`],
       [/^Saved at (.+)$/u, (_, time) => `සුරැකි වේලාව ${time}`],
       [/^Option (\d+) text$/u, (_, n) => `විකල්ප ${n} පාඨය`],
       [/^Option (\d+) correct$/u, (_, n) => `විකල්ප ${n} නිවැරදියි`],

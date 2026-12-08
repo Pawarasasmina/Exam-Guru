@@ -136,10 +136,13 @@ function Result({ attempt }) {
   const [shared, setShared] = useState("");
   const r = attempt.result;
   async function share() {
-    const text = `${attempt.nickname} scored ${r.finalMarks}/${r.maximumMarks} (${r.percentage}%) on ${local(attempt.title)} — Exam Guru.`;
+    const text =
+      i18n.language === "si"
+        ? `${attempt.nickname} — ${local(attempt.title)} සඳහා ලකුණු ${r.finalMarks}/${r.maximumMarks} (${r.percentage}%). Exam Guru.`
+        : `${attempt.nickname} scored ${r.finalMarks}/${r.maximumMarks} (${r.percentage}%) on ${local(attempt.title)} — Exam Guru.`;
     try {
       if (navigator.share)
-        await navigator.share({ title: "My Exam Guru result", text });
+        await navigator.share({ title: ui("My Exam Guru result"), text });
       else {
         await navigator.clipboard.writeText(text);
         setShared("Result copied. Your private attempt link was not included.");

@@ -630,7 +630,7 @@ export function Administrators() {
                     onClick={() => {
                       if (
                         window.confirm(
-                          `${item.active ? "Deactivate" : "Reactivate"} ${item.name}?`,
+                          `${ui(item.active ? "Deactivate" : "Reactivate")} ${item.name}?`,
                         )
                       )
                         change.mutate(item);

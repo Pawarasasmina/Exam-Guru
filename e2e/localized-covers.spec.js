@@ -105,18 +105,14 @@ test("exam and category covers save independently and switch with student langua
     await page.setViewportSize({ width: 390, height: 844 });
     const image = page.locator(".content-card img.uploaded-cover").first();
     await expect(image).toHaveAttribute("src", english);
-    await page
-      .getByRole("button", { name: "Switch language", exact: true })
-      .click();
+    await page.locator(".header .language").click();
     await expect(image).toHaveAttribute("src", sinhala);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page
-      .getByRole("button", { name: "Switch language", exact: true })
-      .click();
+    await page.locator(".header .language").click();
     await expect(image).toHaveAttribute("src", english);
   }
 });

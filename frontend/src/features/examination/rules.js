@@ -2,18 +2,18 @@ export function paperRules(config, durationMinutes, si = false) {
   const tr = (en, sinhala) => (si ? sinhala : en);
   return [
     si
-      ? `කාලය මිනිත්තු ${durationMinutes}කි. කාලය අවසානයේ සුරැකි පිළිතුරු ඉදිරිපත් වේ.`
+      ? `ඔබට මිනිත්තු ${durationMinutes}ක් ලැබේ. කාලය අවසන් වූ විට සුරැකි පිළිතුරු ස්වයංක්‍රීයව භාර දෙනු ලැබේ.`
       : `You have ${durationMinutes} minutes. Saved answers are submitted automatically when time ends.`,
     config.allowBack
       ? si
-        ? "පෙර ප්‍රශ්න වෙත ආපසු යා හැක."
+        ? "පෙර ප්‍රශ්න වෙත ආපසු ගොස් පිළිතුරු වෙනස් කළ හැක."
         : "You may return to previous questions and change answers."
       : si
         ? "ඉදිරියට ගිය පසු පෙර ප්‍රශ්න වෙත යා නොහැක."
         : "Once you move forward, previous questions are locked.",
     config.allowSkip
       ? si
-        ? "ප්‍රශ්න මඟහැරිය හැක."
+        ? "පිළිතුරු නොදුන් ප්‍රශ්න මඟහැරිය හැක."
         : "You may skip unanswered questions."
       : si
         ? "ඉදිරියට යාමට පෙර වත්මන් ප්‍රශ්නයට පිළිතුරු දෙන්න."
