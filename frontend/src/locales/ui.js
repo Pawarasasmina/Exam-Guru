@@ -322,6 +322,11 @@ export const sinhalaUi = {
 };
 
 Object.assign(sinhalaUi, {
+  "Something interrupted this page.": "මෙම පිටුව පෙන්වීමේදී දෝෂයක් ඇති විය.",
+  "Your server-saved examination answers remain stored. Reload to recover your session.":
+    "සේවාදායකයේ සුරැකි ඔබගේ විභාග පිළිතුරු තවදුරටත් සුරක්ෂිතව ඇත. සැසිය නැවත ලබාගැනීමට පිටුව පූරණය කරන්න.",
+  "Reload page": "පිටුව නැවත පූරණය කරන්න",
+  "Return to Exam Guru": "Exam Guru වෙත ආපසු යන්න",
   "Switch language": "භාෂාව වෙනස් කරන්න",
   "Invalid email or password": "ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි",
   "Please sign in": "කරුණාකර පිවිසෙන්න",

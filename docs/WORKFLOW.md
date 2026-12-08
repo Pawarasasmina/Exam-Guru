@@ -24,6 +24,10 @@
 6. Finish with the confirmation dialog or allow timeout submission. The backend marks server-saved answers atomically. A periodic backend sweep also finalizes expired attempts when the browser is closed.
 7. View configured results, review answers if allowed, share a score without private attempt URLs, retry within policy, or open the version-specific leaderboard. Correct answers and explanations are omitted entirely from review responses when disclosure is disabled.
 
+## Interface language
+
+Use the header language switch to select Sinhala or English. Generated examination rules, start-dialog facts/help, navigation, results/review, leaderboards and shared administration labels switch with the interface. Reusable UI wording is maintained in frontend/src/locales/ui.js alongside the existing locale dictionaries; examination rule variants are in features/examination/rules.js. Translations affect displayed labels only: API enum values, filter values, question/answer content, names and immutable published snapshots stay unchanged. Author Sinhala titles, custom instructions and other content in their dedicated language fields. Existing single-language custom platform text is displayed as authored. File formats, product names and the English language-choice label remain recognizable technical/endonym text.
+
 ## Samples
 
 The configured application database contains twelve original sample drafts (two exam types × three assigned categories × two drafts), with five questions each. Review and publish a draft to make it available to candidates. No existing paper with authored questions was overwritten; samples are not official past papers.
