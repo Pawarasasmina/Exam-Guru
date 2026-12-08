@@ -37,11 +37,16 @@ export default function PublicHighlights() {
           ))}
         </div>
       ) : query.isError ? (
-        <p>{ui("Examination discovery is temporarily unavailable.")}{" "}
+        <p>
+          {ui("Examination discovery is temporarily unavailable.")}{" "}
           <Link to="/examinations">{ui("Try the examination directory.")}</Link>
         </p>
       ) : !query.data.items.length ? (
-        <p>{ui("Examinations will appear here once administrators publish them.")}</p>
+        <p>
+          {ui(
+            "Examinations will appear here once administrators publish them.",
+          )}
+        </p>
       ) : (
         <div className="content-grid">
           {query.data.items.map((exam, index) => (
@@ -58,7 +63,9 @@ export default function PublicHighlights() {
                 <Link
                   className="button secondary"
                   to={`/examinations/${exam.slug}`}
-                >{ui("Explore examination")}</Link>
+                >
+                  {ui("Explore examination")}
+                </Link>
               </div>
             </article>
           ))}

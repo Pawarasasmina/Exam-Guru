@@ -1,4 +1,5 @@
 import { useUiText } from "../locales/ui";
+import { useTranslation } from "react-i18next";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -30,11 +31,15 @@ function Pagination({ page, pages, setPage }) {
   return (
     pages > 1 && (
       <div className="pagination">
-        <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>{ui("Previous")}</Button>
+        <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          {ui("Previous")}
+        </Button>
         <span>
           {page}/{pages}
         </span>
-        <Button disabled={page >= pages} onClick={() => setPage(page + 1)}>{ui("Next")}</Button>
+        <Button disabled={page >= pages} onClick={() => setPage(page + 1)}>
+          {ui("Next")}
+        </Button>
       </div>
     )
   );
@@ -53,9 +58,13 @@ export function Analytics() {
   return (
     <>
       <div className="resource-toolbar">
-        <p>{ui("Summary metrics are all-time; the activity chart uses Sri Lanka calendar dates.")}</p>
+        <p>
+          {ui(
+            "Summary metrics are all-time; the activity chart uses Sri Lanka calendar dates.",
+          )}
+        </p>
         <select
-          aria-label="Analytics period"
+          aria-label={ui("Analytics period")}
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
         >
@@ -74,7 +83,7 @@ export function Analytics() {
           ["Paper library", query.data.papers],
         ].map(([label, value]) => (
           <article key={label}>
-            <span>{label}</span>
+            <span>{ui(label)}</span>
             <strong>{value}</strong>
           </article>
         ))}
@@ -101,7 +110,11 @@ export function Analytics() {
         ) : (
           <div className="empty-state">
             <h3>{ui("No attempts in this period")}</h3>
-            <p>{ui("Real candidate activity will appear once examinations are taken.")}</p>
+            <p>
+              {ui(
+                "Real candidate activity will appear once examinations are taken.",
+              )}
+            </p>
           </div>
         )}
       </section>
@@ -110,6 +123,7 @@ export function Analytics() {
 }
 export function QuestionBank() {
   const ui = useUiText();
+  const { i18n } = useTranslation();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [edit, setEdit] = useState(null);
@@ -177,13 +191,17 @@ export function QuestionBank() {
           }}
         />
         <Button onClick={() => begin(null)}>
-          <Plus size={16} />{ui("New bank question")}</Button>
+          <Plus size={16} />
+          {ui("New bank question")}
+        </Button>
       </div>
       <ErrorBox error={save.error} />
       {question ? (
         <div className="content-form builder-form" lang={language}>
           <div className="form-row">
-            <label>{ui("Language")}<select
+            <label>
+              {ui("Language")}
+              <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
               >
@@ -191,7 +209,9 @@ export function QuestionBank() {
                 <option value="si">සිංහල</option>
               </select>
             </label>
-            <label>{ui("Subject tags (comma separated)")}<input value={tags} onChange={(e) => setTags(e.target.value)} />
+            <label>
+              {ui("Subject tags (comma separated)")}
+              <input value={tags} onChange={(e) => setTags(e.target.value)} />
             </label>
           </div>
           <QuestionEditor
@@ -205,13 +225,15 @@ export function QuestionBank() {
               setQuestion({ ...question, id: crypto.randomUUID() });
             }}
             onMove={() => {}}
-            si={false}
+            si={i18n.language === "si"}
           />
           <div className="form-actions">
             <Button
               disabled={save.isPending}
               onClick={() => save.mutate("draft")}
-            >{ui("Save to bank")}</Button>
+            >
+              {ui("Save to bank")}
+            </Button>
             {edit && (
               <Button
                 variant="secondary"
@@ -219,14 +241,20 @@ export function QuestionBank() {
                 onClick={() => {
                   if (
                     window.confirm(
-                      ui("Archive this bank question? Existing paper snapshots will not change."),
+                      ui(
+                        "Archive this bank question? Existing paper snapshots will not change.",
+                      ),
                     )
                   )
                     save.mutate("archived");
                 }}
-              >{ui("Archive question")}</Button>
+              >
+                {ui("Archive question")}
+              </Button>
             )}
-            <Button variant="secondary" onClick={() => setQuestion(null)}>{ui("Cancel")}</Button>
+            <Button variant="secondary" onClick={() => setQuestion(null)}>
+              {ui("Cancel")}
+            </Button>
           </div>
         </div>
       ) : query.isPending ? (
@@ -248,18 +276,26 @@ export function QuestionBank() {
                 }}
               >
                 <span className="eyebrow">
-                  {item.question.type.replaceAll("_", " ")} · {item.language} ·{" "}
-                  {item.question.marks}{ui(" marks")}</span>
+                  {ui(item.question.type.replaceAll("_", " "))} ·{" "}
+                  {item.language} · {item.question.marks}
+                  {ui(" marks")}
+                </span>
                 <h2>{item.question.text || ui("Untitled question")}</h2>
                 <p>{item.tags.join(" · ")}</p>
-                <Button variant="secondary" onClick={() => begin(item)}>{ui("Edit / preview")}</Button>
+                <Button variant="secondary" onClick={() => begin(item)}>
+                  {ui("Edit / preview")}
+                </Button>
               </article>
             ))}
           </div>
           {!query.data.total && (
             <div className="empty-state">
               <h2>{ui("Your reusable question library")}</h2>
-              <p>{ui("Create questions here, then add independent snapshots to paper drafts.")}</p>
+              <p>
+                {ui(
+                  "Create questions here, then add independent snapshots to paper drafts.",
+                )}
+              </p>
             </div>
           )}
           <Pagination page={page} pages={query.data.pages} setPage={setPage} />
@@ -280,21 +316,29 @@ export function MediaLibrary() {
   return (
     <>
       <div className="resource-toolbar">
-        <p>{ui("PNG, JPEG or WebP · up to 5 MB. Existing image URLs remain valid.")}</p>
+        <p>
+          {ui(
+            "PNG, JPEG or WebP · up to 5 MB. Existing image URLs remain valid.",
+          )}
+        </p>
         <ImageUpload
-          label="Media image"
+          label={ui("Media image")}
           allowLibrary={false}
           disabled={!query.data?.uploadConfigured}
           onChange={() => setMessage("Image uploaded to your media library.")}
         />
       </div>
       {query.data && !query.data.uploadConfigured && (
-        <p className="admin-notice">{ui("Set the three Cloudinary variables in backend/.env to enable uploads. You can still use existing HTTPS image URLs.")}</p>
+        <p className="admin-notice">
+          {ui(
+            "Set the three Cloudinary variables in backend/.env to enable uploads. You can still use existing HTTPS image URLs.",
+          )}
+        </p>
       )}
       <ErrorBox error={query.error} />
       {message && (
         <p className="save-success" role="status">
-          {message}
+          {ui(message)}
         </p>
       )}
       <div className="media-grid">
@@ -319,7 +363,9 @@ export function MediaLibrary() {
                   )
               }
             >
-              <Copy size={15} />{ui("Copy URL")}</Button>
+              <Copy size={15} />
+              {ui("Copy URL")}
+            </Button>
             <input
               aria-label={ui("Media image URL")}
               readOnly
@@ -332,7 +378,11 @@ export function MediaLibrary() {
       {query.data?.total === 0 && (
         <div className="empty-state">
           <h2>{ui("Your media library is empty")}</h2>
-          <p>{ui("Upload original or authorized examination images when storage is configured.")}</p>
+          <p>
+            {ui(
+              "Upload original or authorized examination images when storage is configured.",
+            )}
+          </p>
         </div>
       )}
       <Pagination page={page} pages={query.data?.pages} setPage={setPage} />
@@ -359,8 +409,14 @@ function SettingsForm({ initial }) {
         mutation.mutate();
       }}
     >
-      <p className="field-hint">{ui("Public text is rendered as plain text, without executable HTML. Leave a section blank to use the platform default.")}</p>
-      <label>{ui("Public contact email")}<input
+      <p className="field-hint">
+        {ui(
+          "Public text is rendered as plain text, without executable HTML. Leave a section blank to use the platform default.",
+        )}
+      </p>
+      <label>
+        {ui("Public contact email")}
+        <input
           type="email"
           value={value.contactEmail}
           onChange={(e) => setValue({ ...value, contactEmail: e.target.value })}
@@ -368,7 +424,9 @@ function SettingsForm({ initial }) {
       </label>
       {["about", "privacy", "terms"].map((key) => (
         <label key={key}>
-          {key[0].toUpperCase() + key.slice(1)}{ui(" content")}<textarea
+          {ui(key[0].toUpperCase() + key.slice(1))}
+          {ui(" content")}
+          <textarea
             rows={6}
             value={value[key]}
             onChange={(e) => setValue({ ...value, [key]: e.target.value })}
@@ -377,10 +435,14 @@ function SettingsForm({ initial }) {
       ))}
       <ErrorBox error={mutation.error} />
       {mutation.isSuccess && (
-        <p role="status" className="save-success">{ui("Platform settings saved.")}</p>
+        <p role="status" className="save-success">
+          {ui("Platform settings saved.")}
+        </p>
       )}
       <Button disabled={mutation.isPending}>
-        <Settings2 size={16} />{ui("Save settings")}</Button>
+        <Settings2 size={16} />
+        {ui("Save settings")}
+      </Button>
     </form>
   );
 }
@@ -437,7 +499,9 @@ export function AuditLogs() {
         </table>
       </div>
       {!query.data.total && (
-        <p className="empty-state">{ui("No administrative changes recorded yet.")}</p>
+        <p className="empty-state">
+          {ui("No administrative changes recorded yet.")}
+        </p>
       )}
       <Pagination page={page} pages={query.data.pages} setPage={setPage} />
     </>
@@ -469,7 +533,11 @@ export function Administrators() {
   return (
     <>
       <div className="resource-toolbar">
-        <p>{ui("Account changes revoke existing sessions. Your own access must be changed by another Super Admin.")}</p>
+        <p>
+          {ui(
+            "Account changes revoke existing sessions. Your own access must be changed by another Super Admin.",
+          )}
+        </p>
         <Button
           onClick={() =>
             setForm({
@@ -480,7 +548,9 @@ export function Administrators() {
             })
           }
         >
-          <Plus size={16} />{ui("Add administrator")}</Button>
+          <Plus size={16} />
+          {ui("Add administrator")}
+        </Button>
       </div>
       <ErrorBox error={change.error || create.error || query.error} />
       {form && (
@@ -493,7 +563,7 @@ export function Administrators() {
         >
           {["name", "email", "password"].map((key) => (
             <label key={key}>
-              {key}
+              {ui(key)}
               <input
                 required
                 autoComplete={key === "password" ? "new-password" : "off"}
@@ -511,7 +581,9 @@ export function Administrators() {
               />
             </label>
           ))}
-          <label>{ui("Role")}<select
+          <label>
+            {ui("Role")}
+            <select
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
             >
@@ -526,7 +598,9 @@ export function Administrators() {
               variant="secondary"
               type="button"
               onClick={() => setForm(null)}
-            >{ui("Cancel")}</Button>
+            >
+              {ui("Cancel")}
+            </Button>
           </div>
         </form>
       )}
@@ -547,7 +621,7 @@ export function Administrators() {
                   <strong>{item.name}</strong>
                   <small className="table-subtitle">{item.email}</small>
                 </td>
-                <td>{item.role.replaceAll("_", " ")}</td>
+                <td>{ui(item.role.replaceAll("_", " "))}</td>
                 <td>{item.active ? ui("Active") : ui("Inactive")}</td>
                 <td>
                   <Button
@@ -608,8 +682,8 @@ export default function AdminResources({ screen }) {
       <div className="workspace-heading">
         <div>
           <p className="eyebrow">{ui("EXAM GURU WORKSPACE")}</p>
-          <h1>{titles[screen][0]}</h1>
-          <p>{titles[screen][1]}</p>
+          <h1>{ui(titles[screen][0])}</h1>
+          <p>{ui(titles[screen][1])}</p>
         </div>
       </div>
       <Component />

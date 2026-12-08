@@ -25,7 +25,11 @@ export default function LeaderboardDirectory() {
           ? "ප්‍රශ්න පත්‍ර ශ්‍රේණිගත කිරීම්"
           : ui("Paper leaderboards")}
       </h1>
-      <p>{ui("Compare eligible attempts on the same paper version. Participation is always optional.")}</p>
+      <p>
+        {ui(
+          "Compare eligible attempts on the same paper version. Participation is always optional.",
+        )}
+      </p>
       {query.isPending ? (
         <p role="status">{ui("Loading leaderboards…")}</p>
       ) : query.isError ? (
@@ -46,11 +50,17 @@ export default function LeaderboardDirectory() {
                       paper.examinationTitle.en}
                   </p>
                   <h2>{paper.title[i18n.language] || paper.title.en}</h2>
-                  <p>{ui("Version ")}{paper.versionNumber} · {paper.maximumMarks}{ui(" marks")}</p>
+                  <p>
+                    {ui("Version ")}
+                    {paper.versionNumber} · {paper.maximumMarks}
+                    {ui(" marks")}
+                  </p>
                   <Link
                     className="button secondary"
                     to={`/leaderboards/${paper.id}`}
-                  >{ui("View leaderboard")}</Link>
+                  >
+                    {ui("View leaderboard")}
+                  </Link>
                 </div>
               </article>
             ))}
@@ -58,7 +68,11 @@ export default function LeaderboardDirectory() {
           {!query.data.items.length && (
             <div className="empty-state">
               <h2>{ui("No public leaderboards yet")}</h2>
-              <p>{ui("Published papers with leaderboards enabled will appear here.")}</p>
+              <p>
+                {ui(
+                  "Published papers with leaderboards enabled will appear here.",
+                )}
+              </p>
             </div>
           )}
           {query.data.pages > 1 && (
@@ -66,14 +80,18 @@ export default function LeaderboardDirectory() {
               <Button
                 disabled={page <= 1}
                 onClick={() => setParams({ page: String(page - 1) })}
-              >{ui("Previous")}</Button>
+              >
+                {ui("Previous")}
+              </Button>
               <span>
                 {page}/{query.data.pages}
               </span>
               <Button
                 disabled={page >= query.data.pages}
                 onClick={() => setParams({ page: String(page + 1) })}
-              >{ui("Next")}</Button>
+              >
+                {ui("Next")}
+              </Button>
             </div>
           )}
         </>

@@ -46,9 +46,15 @@ export default function AdminAttempts({ role }) {
         <div>
           <p className="eyebrow">{ui("PERFORMANCE")}</p>
           <h1>{ui("Examination attempts")}</h1>
-          <p>{ui("Actual candidate attempts, final scores, and leaderboard eligibility.")}</p>
+          <p>
+            {ui(
+              "Actual candidate attempts, final scores, and leaderboard eligibility.",
+            )}
+          </p>
         </div>
-        <Button variant="secondary" onClick={exportCsv}>{ui("Export CSV")}</Button>
+        <Button variant="secondary" onClick={exportCsv}>
+          {ui("Export CSV")}
+        </Button>
       </div>
       {exportError && (
         <p className="error-box" role="alert">
@@ -88,7 +94,7 @@ export default function AdminAttempts({ role }) {
                         {item.paper?.title.en || ui("Historical paper")}
                       </small>
                     </td>
-                    <td>{item.status}</td>
+                    <td>{ui(item.status)}</td>
                     <td>
                       {item.result
                         ? `${item.result.finalMarks}/${item.result.maximumMarks}`
@@ -102,7 +108,9 @@ export default function AdminAttempts({ role }) {
                           disabled={moderation.isPending}
                           onClick={() => {
                             const reason = window.prompt(
-                              ui("Reason for this moderation action (at least 3 characters)"),
+                              ui(
+                                "Reason for this moderation action (at least 3 characters)",
+                              ),
                             );
                             if (reason?.trim().length >= 3)
                               moderation.mutate({
@@ -112,7 +120,9 @@ export default function AdminAttempts({ role }) {
                               });
                           }}
                         >
-                          {item.excluded ? ui("Restore entry") : ui("Exclude entry")}
+                          {item.excluded
+                            ? ui("Restore entry")
+                            : ui("Exclude entry")}
                         </Button>
                         <Button
                           variant="secondary"
@@ -148,19 +158,27 @@ export default function AdminAttempts({ role }) {
           {!query.data.total && (
             <div className="empty-state">
               <h2>{ui("No attempts yet")}</h2>
-              <p>{ui("Publish an examination to begin collecting real practice results.")}</p>
+              <p>
+                {ui(
+                  "Publish an examination to begin collecting real practice results.",
+                )}
+              </p>
             </div>
           )}
           {query.data.pages > 1 && (
             <div className="pagination">
-              <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>{ui("Previous")}</Button>
+              <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                {ui("Previous")}
+              </Button>
               <span>
                 {page}/{query.data.pages}
               </span>
               <Button
                 disabled={page >= query.data.pages}
                 onClick={() => setPage(page + 1)}
-              >{ui("Next")}</Button>
+              >
+                {ui("Next")}
+              </Button>
             </div>
           )}
         </>

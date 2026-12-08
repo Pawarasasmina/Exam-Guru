@@ -26,7 +26,11 @@ export default function Leaderboard() {
     <section className="container section leaderboard-page">
       <p className="eyebrow">{ui("EXAM GURU LEADERBOARD")}</p>
       <h1 className="page-title">{ui("Practice. Progress. Rise.")}</h1>
-      <p>{ui("Top ten eligible results for the same published paper version. Only each guest browser’s best consenting attempt is included.")}</p>
+      <p>
+        {ui(
+          "Top ten eligible results for the same published paper version. Only each guest browser’s best consenting attempt is included.",
+        )}
+      </p>
       {query.isPending ? (
         <p role="status">{ui("Loading leaderboard…")}</p>
       ) : query.isError ? (
@@ -37,7 +41,9 @@ export default function Leaderboard() {
         <div className="empty-state">
           <Trophy size={40} />
           <h2>{ui("Be the first to set the pace.")}</h2>
-          <p>{ui("No eligible results have been submitted for this version.")}</p>
+          <p>
+            {ui("No eligible results have been submitted for this version.")}
+          </p>
         </div>
       ) : (
         <>
@@ -86,11 +92,19 @@ export default function Leaderboard() {
         </>
       )}
       {query.data?.ownRank && (
-        <p className="save-success">{ui("Your best eligible attempt is ranked #")}{query.data.ownRank}.
+        <p className="save-success">
+          {ui("Your best eligible attempt is ranked #")}
+          {query.data.ownRank}.
         </p>
       )}
-      <Link className="button secondary" to={`/papers/${id}`}>{ui("View examination")}</Link>
-      <p className="field-hint">{ui("Guest identities do not verify unique people. Exam Guru is an independent preparation platform.")}</p>
+      <Link className="button secondary" to={`/papers/${id}`}>
+        {ui("View examination")}
+      </Link>
+      <p className="field-hint">
+        {ui(
+          "Guest identities do not verify unique people. Exam Guru is an independent preparation platform.",
+        )}
+      </p>
     </section>
   );
 }

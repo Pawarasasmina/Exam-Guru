@@ -95,7 +95,9 @@ export default function Papers() {
               exam.refetch();
               papers.refetch();
             }}
-          >{ui("Retry")}</Button>
+          >
+            {ui("Retry")}
+          </Button>
         </div>
       ) : papers.isPending ? (
         <div
@@ -127,13 +129,19 @@ export default function Papers() {
                   <div className="paper-facts">
                     <span>
                       <Clock3 size={15} />
-                      {paper.durationSeconds / 60}{ui(" min")}</span>
+                      {paper.durationSeconds / 60}
+                      {ui(" min")}
+                    </span>
                     <span>
                       <FileQuestion size={15} />
-                      {paper.questionCount}{ui(" questions")}</span>
+                      {paper.questionCount}
+                      {ui(" questions")}
+                    </span>
                     <span>
                       <Award size={15} />
-                      {paper.maximumMarks}{ui(" marks")}</span>
+                      {paper.maximumMarks}
+                      {ui(" marks")}
+                    </span>
                   </div>
                   <Link className="button" to={`/papers/${paper.id}`}>
                     {si ? "උපදෙස් සහ ආරම්භය" : "Instructions & start"}
@@ -148,7 +156,11 @@ export default function Papers() {
               <h2>
                 {si ? "තවමත් ප්‍රකාශිත ප්‍රශ්න පත්‍ර නැත" : "No published papers yet"}
               </h2>
-              <p>{ui("Drafts are visible to administrators until their questions are ready and published.")}</p>
+              <p>
+                {ui(
+                  "Drafts are visible to administrators until their questions are ready and published.",
+                )}
+              </p>
             </div>
           )}
           {papers.data.pages > 1 && (
@@ -162,7 +174,9 @@ export default function Papers() {
                     page: String(Number(params.get("page") || 1) - 1),
                   })
                 }
-              >{ui("Previous")}</Button>
+              >
+                {ui("Previous")}
+              </Button>
               <span>
                 {params.get("page") || 1} / {papers.data.pages}
               </span>
@@ -175,7 +189,9 @@ export default function Papers() {
                     page: String(Number(params.get("page") || 1) + 1),
                   })
                 }
-              >{ui("Next")}</Button>
+              >
+                {ui("Next")}
+              </Button>
             </div>
           )}
         </>

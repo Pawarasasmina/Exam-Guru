@@ -64,7 +64,9 @@ export default function PaperInstructions() {
   usePageMetadata(local(query.data?.title) || "Examination instructions");
   if (query.isPending)
     return (
-      <main className="container section" role="status">{ui("Loading examination…")}</main>
+      <main className="container section" role="status">
+        {ui("Loading examination…")}
+      </main>
     );
   if (query.isError)
     return (
@@ -93,13 +95,19 @@ export default function PaperInstructions() {
         <div className="instruction-stats">
           <span>
             <Clock3 />
-            {paper.durationSeconds / 60}{ui(" minutes")}</span>
+            {paper.durationSeconds / 60}
+            {ui(" minutes")}
+          </span>
           <span>
             <FileQuestion />
-            {paper.questionCount}{ui(" questions")}</span>
+            {paper.questionCount}
+            {ui(" questions")}
+          </span>
           <span>
             <Trophy />
-            {paper.maximumMarks}{ui(" marks")}</span>
+            {paper.maximumMarks}
+            {ui(" marks")}
+          </span>
         </div>
         <Button
           onClick={() => {
@@ -109,11 +117,17 @@ export default function PaperInstructions() {
         >
           {si ? "උපදෙස් කියවා ආරම්භ කරන්න" : "Read instructions & begin"}
         </Button>
-        <Link className="text-link" to={`/leaderboards/${id}`}>{ui("View leaderboard")}</Link>
+        <Link className="text-link" to={`/leaderboards/${id}`}>
+          {ui("View leaderboard")}
+        </Link>
       </div>
       <div className="instruction-notes">
         <h2>{si ? "ඔබේ පුහුණුව ගැන" : "A practice space built around you."}</h2>
-        <p>{ui("Work at your own pace within the time limit. Your answers are saved as you go. No account is needed; your private results belong to this browser session.")}</p>
+        <p>
+          {ui(
+            "Work at your own pace within the time limit. Your answers are saved as you go. No account is needed; your private results belong to this browser session.",
+          )}
+        </p>
       </div>
       <dialog
         ref={dialog}
@@ -128,9 +142,18 @@ export default function PaperInstructions() {
           <p className="eyebrow">{si ? "ආරම්භ කිරීමට පෙර" : "BEFORE YOU BEGIN"}</p>
           <h2 id="instructions-title">{local(paper.title)}</h2>
           <div className="paper-facts">
-            <span>{paper.mcqCount}{ui(" MCQs")}</span>
-            <span>{paper.shortAnswerCount}{ui(" short answers")}</span>
-            <span>{paper.durationSeconds / 60}{ui(" minutes")}</span>
+            <span>
+              {paper.mcqCount}
+              {ui(" MCQs")}
+            </span>
+            <span>
+              {paper.shortAnswerCount}
+              {ui(" short answers")}
+            </span>
+            <span>
+              {paper.durationSeconds / 60}
+              {ui(" minutes")}
+            </span>
           </div>
           <details className="start-rules">
             <summary>
@@ -297,7 +320,11 @@ export default function PaperInstructions() {
                     : "Start examination"}
               </Button>
             </div>
-            <p className="field-hint">{ui("The timer starts only after your attempt is successfully created. Starting again resumes an active attempt.")}</p>
+            <p className="field-hint">
+              {ui(
+                "The timer starts only after your attempt is successfully created. Starting again resumes an active attempt.",
+              )}
+            </p>
           </form>
         </div>
       </dialog>

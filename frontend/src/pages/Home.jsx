@@ -58,11 +58,17 @@ export default function Home() {
               <span className="mini-logo">
                 <GraduationCap />
               </span>
-              <span className="study-card-kicker">{ui("EXAM GURU / FIELD NOTES")}</span>
+              <span className="study-card-kicker">
+                {ui("EXAM GURU / FIELD NOTES")}
+              </span>
             </div>
             <div className="worksheet-title">
               <span>{ui("PREPARATION, WITH PURPOSE")}</span>
-              <strong>{ui("Make every")}<br />{ui("practice count.")}</strong>
+              <strong>
+                {ui("Make every")}
+                <br />
+                {ui("practice count.")}
+              </strong>
             </div>
             <div className="worksheet-list">
               <div>
@@ -92,13 +98,21 @@ export default function Home() {
       <div className="principles">
         <div className="container">
           <span>
-            <BookOpen size={20} />{ui(" Sinhala & English")}</span>
+            <BookOpen size={20} />
+            {ui(" Sinhala & English")}
+          </span>
           <span>
-            <Target size={20} />{ui(" Focused practice")}</span>
+            <Target size={20} />
+            {ui(" Focused practice")}
+          </span>
           <span>
-            <ChartNoAxesCombined size={20} />{ui(" Meaningful feedback")}</span>
+            <ChartNoAxesCombined size={20} />
+            {ui(" Meaningful feedback")}
+          </span>
           <span>
-            <GraduationCap size={20} />{ui(" Made for Sri Lanka")}</span>
+            <GraduationCap size={20} />
+            {ui(" Made for Sri Lanka")}
+          </span>
         </div>
       </div>
       <section id="how" className="container section">

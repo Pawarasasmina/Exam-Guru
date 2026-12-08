@@ -31,7 +31,7 @@ export default function Information({ section }) {
     queryFn: async () => (await api.get("/settings")).data,
   });
   const [heading, ...paragraphs] = defaults[section];
-  usePageMetadata(heading);
+  usePageMetadata(ui(heading));
   return (
     <section className="container section information-page">
       <p className="eyebrow">EXAM GURU</p>
@@ -45,16 +45,19 @@ export default function Information({ section }) {
       {query.data?.[section] ? (
         <div className="information-copy">{query.data[section]}</div>
       ) : (
-        paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+        paragraphs.map((paragraph) => <p key={paragraph}>{ui(paragraph)}</p>)
       )}
       {query.data?.contactEmail && (
-        <p>{ui("Contact:")}{" "}
+        <p>
+          {ui("Contact:")}{" "}
           <a href={`mailto:${query.data.contactEmail}`}>
             {query.data.contactEmail}
           </a>
         </p>
       )}
-      <Link className="button secondary" to="/examinations">{ui("Explore examinations")}</Link>
+      <Link className="button secondary" to="/examinations">
+        {ui("Explore examinations")}
+      </Link>
     </section>
   );
 }

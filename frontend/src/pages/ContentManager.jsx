@@ -434,7 +434,9 @@ export default function ContentManager({ kind = "examinations" }) {
                 </p>
               )}
               {parents.data?.total > 50 && (
-                <p className="status-note">{ui("Refine the parent search to find other examinations.")}</p>
+                <p className="status-note">
+                  {ui("Refine the parent search to find other examinations.")}
+                </p>
               )}
               {parents.data?.total === 0 && !parentSearch && (
                 <p className="status-note">
@@ -510,7 +512,9 @@ export default function ContentManager({ kind = "examinations" }) {
             </>
           )}
           {localizedField("title", si ? "මාතෘකාව" : "Title")}
-          <label>{ui("URL slug")}<input
+          <label>
+            {ui("URL slug")}
+            <input
               required
               pattern="[a-z0-9]+(-[a-z0-9]+)*"
               minLength={2}
@@ -589,7 +593,9 @@ export default function ContentManager({ kind = "examinations" }) {
                 onChange={(e) => setDraft({ ...draft, status: e.target.value })}
               >
                 <option value="draft">{ui("Draft")}</option>
-                {!isPaper && <option value="published">{ui("Published")}</option>}
+                {!isPaper && (
+                  <option value="published">{ui("Published")}</option>
+                )}
                 <option value="archived">{ui("Archived")}</option>
               </select>
             </label>
@@ -873,7 +879,9 @@ export default function ContentManager({ kind = "examinations" }) {
                     disabled={page <= 1}
                     variant="secondary"
                     onClick={() => setPage(page - 1)}
-                  >{ui("Previous")}</Button>
+                  >
+                    {ui("Previous")}
+                  </Button>
                   <span>
                     {page} / {content.data.pages}
                   </span>
@@ -881,7 +889,9 @@ export default function ContentManager({ kind = "examinations" }) {
                     disabled={page >= content.data.pages}
                     variant="secondary"
                     onClick={() => setPage(page + 1)}
-                  >{ui("Next")}</Button>
+                  >
+                    {ui("Next")}
+                  </Button>
                 </div>
               )}
             </>

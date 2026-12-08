@@ -80,7 +80,7 @@ function Login() {
           />
           {errors.email && (
             <small id="email-error" className="error">
-              {errors.email.message}
+              {ui(errors.email.message)}
             </small>
           )}
           <label htmlFor="password">{t("password")}</label>
@@ -101,7 +101,7 @@ function Login() {
             </button>
           </div>
           {errors.password && (
-            <small className="error">{errors.password.message}</small>
+            <small className="error">{ui(errors.password.message)}</small>
           )}
           {mutation.isError && (
             <p role="alert" className="error-box">
@@ -182,7 +182,9 @@ export default function Admin() {
     session.data.role,
   );
   const restricted = (
-    <div className="admin-notice" role="alert">{ui("You do not have permission to manage examination content.")}</div>
+    <div className="admin-notice" role="alert">
+      {ui("You do not have permission to manage examination content.")}
+    </div>
   );
   return (
     <AdminLayout admin={session.data} canManage={canManage} logout={logout}>

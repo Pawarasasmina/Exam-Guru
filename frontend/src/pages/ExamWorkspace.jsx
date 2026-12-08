@@ -35,7 +35,8 @@ function Review({ id }) {
     queryKey: ["answer-review", id],
     queryFn: async () => (await api.get(`/attempts/${id}/review`)).data,
   });
-  if (query.isPending) return <p role="status">{ui("Loading your answers…")}</p>;
+  if (query.isPending)
+    return <p role="status">{ui("Loading your answers…")}</p>;
   if (query.isError)
     return (
       <p role="alert" className="error-box">
@@ -53,7 +54,9 @@ function Review({ id }) {
         >
           <option value="all">{ui("All questions")}</option>
           {["correct", "incorrect", "unanswered"].map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {ui(value)}
+            </option>
           ))}
         </select>
       </div>
@@ -66,9 +69,12 @@ function Review({ id }) {
             lang={/[\u0D80-\u0DFF]/u.test(item.text) ? "si" : undefined}
           >
             <header>
-              <span>{ui("Question ")}{query.data.order.indexOf(item.id) + 1}</span>
+              <span>
+                {ui("Question ")}
+                {query.data.order.indexOf(item.id) + 1}
+              </span>
               <span className={`status-tag ${item.status}`}>
-                {item.status} · {item.awarded}/{item.marks}
+                {ui(item.status)} · {item.awarded}/{item.marks}
               </span>
             </header>
             <h3>{item.text}</h3>
@@ -83,7 +89,7 @@ function Review({ id }) {
                       .map(
                         (id) =>
                           item.options.find((option) => option.id === id)
-                            ?.text || "Image option",
+                            ?.text || ui("Image option"),
                       )
                       .join(", ") || ui("No answer")
                   : item.answer || ui("No answer")}
@@ -98,7 +104,7 @@ function Review({ id }) {
                         .map(
                           (id) =>
                             item.options.find((option) => option.id === id)
-                              ?.text || "Image option",
+                              ?.text || ui("Image option"),
                         )
                         .join(", ")
                     : item.type === "numerical"
@@ -113,7 +119,10 @@ function Review({ id }) {
                 )}
               </div>
             )}
-            <span className="sr-only">{ui("Review item ")}{index + 1}</span>
+            <span className="sr-only">
+              {ui("Review item ")}
+              {index + 1}
+            </span>
           </article>
         ))}
     </section>
@@ -166,7 +175,9 @@ function Result({ attempt }) {
               <div>
                 <strong>{r.percentage}%</strong>
                 <span>
-                  {r.finalMarks} / {r.maximumMarks}{ui(" marks")}</span>
+                  {r.finalMarks} / {r.maximumMarks}
+                  {ui(" marks")}
+                </span>
               </div>
             </div>
             <div className="score-details">
@@ -224,10 +235,14 @@ function Result({ attempt }) {
                 className="button secondary"
                 to={`/leaderboards/${attempt.paper}?version=${attempt.version}`}
               >
-                <Trophy size={17} />{ui("View leaderboard")}</Link>
+                <Trophy size={17} />
+                {ui("View leaderboard")}
+              </Link>
             )}
             <Button variant="secondary" onClick={share}>
-              <Share2 size={17} />{ui("Share result")}</Button>
+              <Share2 size={17} />
+              {ui("Share result")}
+            </Button>
             <Link
               className="button secondary"
               aria-disabled={attempt.attemptsRemaining === 0}
@@ -241,16 +256,24 @@ function Result({ attempt }) {
                 ? ui("Attempt limit reached")
                 : ui("Retry examination")}
             </Link>
-            <Link className="text-link" to="/examinations">{ui("Explore more papers")}</Link>
+            <Link className="text-link" to="/examinations">
+              {ui("Explore more papers")}
+            </Link>
           </div>
-          {shared && <p role="status">{shared}</p>}
+          {shared && <p role="status">{ui(shared)}</p>}
           {review && <Review id={attempt.id} />}
         </>
       ) : (
         <section className="empty-state">
           <h2>{ui("Your answers have been submitted.")}</h2>
-          <p>{ui("The administrator has disabled result disclosure for this paper.")}</p>
-          <Link className="button" to="/examinations">{ui("Explore examinations")}</Link>
+          <p>
+            {ui(
+              "The administrator has disabled result disclosure for this paper.",
+            )}
+          </p>
+          <Link className="button" to="/examinations">
+            {ui("Explore examinations")}
+          </Link>
         </section>
       )}
     </main>
@@ -352,7 +375,7 @@ export default function ExamWorkspace() {
         <Brand />
         {error ? (
           <div className="error-box" role="alert">
-            {error}
+            {ui(error)}
             <Button onClick={reload}>{ui("Retry")}</Button>
             <Link to="/examinations">{ui("Return to examinations")}</Link>
           </div>
@@ -379,7 +402,7 @@ export default function ExamWorkspace() {
   const navigator = (
     <div className="question-navigator">
       <div className="navigator-heading">
-        <h3>{si ? "ප්‍රශ්න" : "Question navigator"}</h3>
+        <h3>{si ? "ප්‍රශ්න" : ui("Question navigator")}</h3>
         <span>
           {answeredCount}/{attempt.questionCount}
         </span>
@@ -461,7 +484,7 @@ export default function ExamWorkspace() {
                     "Saving…": "සුරකිමින්…",
                     Offline: "සම්බන්ධතාව නැත",
                     "Save failed": "සුරැකීම අසාර්ථකයි",
-                  }[saveState] || saveState
+                  }[saveState] || ui(saveState)
                 : saveState}
             </span>
           </div>
@@ -473,21 +496,33 @@ export default function ExamWorkspace() {
           />
           {error && (
             <div className="error-box" role="alert">
-              {error}
+              {ui(error)}
               <div className="form-actions">
-                <Button variant="secondary" onClick={reload}>{ui("Retry save & sync")}</Button>
-                <Button variant="secondary" onClick={discardLocal}>{ui("Reload saved answers")}</Button>
+                <Button variant="secondary" onClick={reload}>
+                  {ui("Retry save & sync")}
+                </Button>
+                <Button variant="secondary" onClick={discardLocal}>
+                  {ui("Reload saved answers")}
+                </Button>
               </div>
             </div>
           )}
           {!online && (
-            <p className="offline-note">{ui("You are offline. Locally buffered answers cannot be guaranteed after the deadline. The timer continues.")}</p>
+            <p className="offline-note">
+              {ui(
+                "You are offline. Locally buffered answers cannot be guaranteed after the deadline. The timer continues.",
+              )}
+            </p>
           )}
           {remaining <= 300 && (
             <p className={`time-warning ${remaining <= 60 ? "urgent" : ""}`}>
               {remaining === 0
                 ? ui("Time is up. Finalizing saved answers…")
-                : `${remaining <= 60 ? "Less than one minute" : "Less than five minutes"} remaining.`}
+                : si
+                  ? remaining <= 60
+                    ? "ඉතිරි කාලය මිනිත්තුවකට අඩුය."
+                    : "ඉතිරි කාලය මිනිත්තු පහකට අඩුය."
+                  : `${remaining <= 60 ? "Less than one minute" : "Less than five minutes"} remaining.`}
             </p>
           )}
           <article
@@ -556,7 +591,7 @@ export default function ExamWorkspace() {
                       {option.imageUrl && (
                         <img
                           src={option.imageUrl}
-                          alt={`Option ${index + 1} illustration`}
+                          alt={ui(`Option ${index + 1} illustration`)}
                         />
                       )}
                     </span>
@@ -584,7 +619,9 @@ export default function ExamWorkspace() {
                   onChange={(e) => answer(e.target.value)}
                 />
                 <small>
-                  {currentAnswer.length}/{q.maxLength}{ui(" characters · saved automatically")}</small>
+                  {currentAnswer.length}/{q.maxLength}
+                  {ui(" characters · saved automatically")}
+                </small>
               </label>
             )}
             <div className="question-secondary-actions">
@@ -681,14 +718,18 @@ export default function ExamWorkspace() {
           <Button
             disabled={disabled}
             onClick={() => finish.current.showModal()}
-          >{ui("Submit & finish")}</Button>
-          <p className="exam-privacy">{ui("Your private attempt is secured to this browser session.")}</p>
+          >
+            {ui("Submit & finish")}
+          </Button>
+          <p className="exam-privacy">
+            {ui("Your private attempt is secured to this browser session.")}
+          </p>
         </aside>
       </main>
       <dialog
         ref={navigatorDialog}
         className="question-sheet"
-        aria-label="Question navigator"
+        aria-label={ui("Question navigator")}
       >
         {navigator}
         <Button
@@ -720,15 +761,30 @@ export default function ExamWorkspace() {
           {si ? "අවසන් කිරීමට සූදානම්ද?" : "Ready to finish?"}
         </h2>
         <p>
-          You have answered <b>{answeredCount}</b> of{" "}
-          <b>{attempt.questionCount}</b> questions.{" "}
-          {attempt.questionCount - answeredCount} unanswered ·{" "}
-          {attempt.flags.length} flagged · {clockText(remaining)} remaining.
+          {si ? (
+            <>
+              ප්‍රශ්න <b>{attempt.questionCount}</b>කින් <b>{answeredCount}</b>කට
+              පිළිතුරු දී ඇත. පිළිතුරු නොදුන් ප්‍රශ්න {attempt.questionCount - answeredCount}{" "}
+              · සලකුණු කළ ප්‍රශ්න {attempt.flags.length} · ඉතිරි කාලය{" "}
+              {clockText(remaining)}.
+            </>
+          ) : (
+            <>
+              You have answered <b>{answeredCount}</b> of{" "}
+              <b>{attempt.questionCount}</b> questions.{" "}
+              {attempt.questionCount - answeredCount} unanswered ·{" "}
+              {attempt.flags.length} flagged · {clockText(remaining)} remaining.
+            </>
+          )}
         </p>
-        <p>{ui("Saved answers will be marked. You cannot change them after submission.")}</p>
+        <p>
+          {ui(
+            "Saved answers will be marked. You cannot change them after submission.",
+          )}
+        </p>
         {error && (
           <p className="error-box" role="alert">
-            {error}
+            {ui(error)}
           </p>
         )}
         <div className="form-actions">

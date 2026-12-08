@@ -51,7 +51,9 @@ export function PublicLayout() {
   const closeMenu = () => menu.current.close();
   return (
     <>
-      <a className="skip-link" href="#main">{ui("Skip to content")}</a>
+      <a className="skip-link" href="#main">
+        {ui("Skip to content")}
+      </a>
       <header className="header">
         <div className="container header-inner">
           <Brand />

@@ -175,7 +175,9 @@ export default function AdminLayout({ admin, canManage, logout, children }) {
   );
   return (
     <div className={`workspace-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <a className="skip-link" href="#admin-main">{ui("Skip to content")}</a>
+      <a className="skip-link" href="#admin-main">
+        {ui("Skip to content")}
+      </a>
       <aside className="workspace-sidebar">{sidebar()}</aside>
       <dialog
         ref={dialog}
