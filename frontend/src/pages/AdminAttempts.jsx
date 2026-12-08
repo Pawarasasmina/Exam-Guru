@@ -1,8 +1,10 @@
+import { useUiText } from "../locales/ui";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
 export default function AdminAttempts({ role }) {
+  const ui = useUiText();
   const [page, setPage] = useState(1);
   const client = useQueryClient();
   const [exportError, setExportError] = useState("");
@@ -42,16 +44,11 @@ export default function AdminAttempts({ role }) {
     <section>
       <div className="workspace-heading">
         <div>
-          <p className="eyebrow">PERFORMANCE</p>
-          <h1>Examination attempts</h1>
-          <p>
-            Actual candidate attempts, final scores, and leaderboard
-            eligibility.
-          </p>
+          <p className="eyebrow">{ui("PERFORMANCE")}</p>
+          <h1>{ui("Examination attempts")}</h1>
+          <p>{ui("Actual candidate attempts, final scores, and leaderboard eligibility.")}</p>
         </div>
-        <Button variant="secondary" onClick={exportCsv}>
-          Export CSV
-        </Button>
+        <Button variant="secondary" onClick={exportCsv}>{ui("Export CSV")}</Button>
       </div>
       {exportError && (
         <p className="error-box" role="alert">
@@ -64,7 +61,7 @@ export default function AdminAttempts({ role }) {
         </p>
       )}
       {query.isPending ? (
-        <p role="status">Loading attempts…</p>
+        <p role="status">{ui("Loading attempts…")}</p>
       ) : query.isError ? (
         <p role="alert" className="error-box">
           {errorMessage(query.error)}
@@ -75,11 +72,11 @@ export default function AdminAttempts({ role }) {
             <table>
               <thead>
                 <tr>
-                  <th>Candidate / paper</th>
-                  <th>Status</th>
-                  <th>Marks</th>
-                  <th>Started</th>
-                  {role === "super_admin" && <th>Leaderboard</th>}
+                  <th>{ui("Candidate / paper")}</th>
+                  <th>{ui("Status")}</th>
+                  <th>{ui("Marks")}</th>
+                  <th>{ui("Started")}</th>
+                  {role === "super_admin" && <th>{ui("Leaderboard")}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -88,14 +85,14 @@ export default function AdminAttempts({ role }) {
                     <td>
                       <strong>{item.nickname}</strong>
                       <small className="table-subtitle">
-                        {item.paper?.title.en || "Historical paper"}
+                        {item.paper?.title.en || ui("Historical paper")}
                       </small>
                     </td>
                     <td>{item.status}</td>
                     <td>
                       {item.result
                         ? `${item.result.finalMarks}/${item.result.maximumMarks}`
-                        : "In progress"}
+                        : ui("In progress")}
                     </td>
                     <td>{new Date(item.startedAt).toLocaleString()}</td>
                     {role === "super_admin" && (
@@ -105,7 +102,7 @@ export default function AdminAttempts({ role }) {
                           disabled={moderation.isPending}
                           onClick={() => {
                             const reason = window.prompt(
-                              "Reason for this moderation action (at least 3 characters)",
+                              ui("Reason for this moderation action (at least 3 characters)"),
                             );
                             if (reason?.trim().length >= 3)
                               moderation.mutate({
@@ -115,14 +112,14 @@ export default function AdminAttempts({ role }) {
                               });
                           }}
                         >
-                          {item.excluded ? "Restore entry" : "Exclude entry"}
+                          {item.excluded ? ui("Restore entry") : ui("Exclude entry")}
                         </Button>
                         <Button
                           variant="secondary"
                           disabled={moderation.isPending}
                           onClick={() => {
                             const reason = window.prompt(
-                              "Reason for changing nickname visibility",
+                              ui("Reason for changing nickname visibility"),
                             );
                             if (reason?.trim().length >= 3)
                               moderation.mutate({
@@ -133,8 +130,8 @@ export default function AdminAttempts({ role }) {
                           }}
                         >
                           {item.hiddenNickname
-                            ? "Restore nickname"
-                            : "Hide nickname"}
+                            ? ui("Restore nickname")
+                            : ui("Hide nickname")}
                         </Button>
                         {item.moderationHistory?.length > 0 && (
                           <small className="table-subtitle">
@@ -150,27 +147,20 @@ export default function AdminAttempts({ role }) {
           </div>
           {!query.data.total && (
             <div className="empty-state">
-              <h2>No attempts yet</h2>
-              <p>
-                Publish an examination to begin collecting real practice
-                results.
-              </p>
+              <h2>{ui("No attempts yet")}</h2>
+              <p>{ui("Publish an examination to begin collecting real practice results.")}</p>
             </div>
           )}
           {query.data.pages > 1 && (
             <div className="pagination">
-              <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                Previous
-              </Button>
+              <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>{ui("Previous")}</Button>
               <span>
                 {page}/{query.data.pages}
               </span>
               <Button
                 disabled={page >= query.data.pages}
                 onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
+              >{ui("Next")}</Button>
             </div>
           )}
         </>

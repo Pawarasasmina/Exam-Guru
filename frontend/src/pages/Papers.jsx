@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { usePageMetadata } from "../hooks/usePageMetadata";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -8,6 +9,7 @@ import { api, errorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
 import "../features/examination/examination.css";
 export default function Papers() {
+  const ui = useUiText();
   const { slug, category } = useParams();
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
@@ -43,17 +45,14 @@ export default function Papers() {
       : "Examination papers",
   );
   return (
-    <section className="container section">
+    <section className="container section browse-page paper-browse-page">
       <div className="breadcrumbs">
         <Link to="/examinations">{si ? "විභාග" : "Examinations"}</Link> /{" "}
         <Link to={`/examinations/${slug}`}>{local(exam.data?.title)}</Link> /{" "}
         {si ? "ප්‍රශ්න පත්‍ර" : "Papers"}
       </div>
-      <p className="eyebrow">{local(exam.data?.title)}</p>
-      <h1 className="page-title">
-        {si ? "ඔබේ ඊළඟ පුහුණුව තෝරන්න" : "Find your next practice."}
-      </h1>
-      <p>
+      <h1 className="page-title">{si ? "ප්‍රශ්න පත්‍ර" : "Question papers"}</h1>
+      <p className="browse-intro">
         {si
           ? "ඔබේ වේගයෙන් ඉගෙන ගන්න. විශ්වාසයෙන් ඉදිරියට යන්න."
           : "A focused examination, clear feedback, and one more step forward."}
@@ -66,13 +65,13 @@ export default function Papers() {
         }}
       >
         <input
-          aria-label="Search papers"
-          placeholder="Search papers…"
+          aria-label={ui("Search papers")}
+          placeholder={ui("Search papers…")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select
-          aria-label="Paper language filter"
+          aria-label={ui("Paper language filter")}
           value={params.get("language") || ""}
           onChange={(e) =>
             setParams({
@@ -82,7 +81,7 @@ export default function Papers() {
             })
           }
         >
-          <option value="">All languages</option>
+          <option value="">{ui("All languages")}</option>
           <option value="en">English</option>
           <option value="si">සිංහල</option>
         </select>
@@ -96,9 +95,7 @@ export default function Papers() {
               exam.refetch();
               papers.refetch();
             }}
-          >
-            Retry
-          </Button>
+          >{ui("Retry")}</Button>
         </div>
       ) : papers.isPending ? (
         <div
@@ -130,16 +127,13 @@ export default function Papers() {
                   <div className="paper-facts">
                     <span>
                       <Clock3 size={15} />
-                      {paper.durationSeconds / 60} min
-                    </span>
+                      {paper.durationSeconds / 60}{ui(" min")}</span>
                     <span>
                       <FileQuestion size={15} />
-                      {paper.questionCount} questions
-                    </span>
+                      {paper.questionCount}{ui(" questions")}</span>
                     <span>
                       <Award size={15} />
-                      {paper.maximumMarks} marks
-                    </span>
+                      {paper.maximumMarks}{ui(" marks")}</span>
                   </div>
                   <Link className="button" to={`/papers/${paper.id}`}>
                     {si ? "උපදෙස් සහ ආරම්භය" : "Instructions & start"}
@@ -154,10 +148,7 @@ export default function Papers() {
               <h2>
                 {si ? "තවමත් ප්‍රකාශිත ප්‍රශ්න පත්‍ර නැත" : "No published papers yet"}
               </h2>
-              <p>
-                Drafts are visible to administrators until their questions are
-                ready and published.
-              </p>
+              <p>{ui("Drafts are visible to administrators until their questions are ready and published.")}</p>
             </div>
           )}
           {papers.data.pages > 1 && (
@@ -171,9 +162,7 @@ export default function Papers() {
                     page: String(Number(params.get("page") || 1) - 1),
                   })
                 }
-              >
-                Previous
-              </Button>
+              >{ui("Previous")}</Button>
               <span>
                 {params.get("page") || 1} / {papers.data.pages}
               </span>
@@ -186,9 +175,7 @@ export default function Papers() {
                     page: String(Number(params.get("page") || 1) + 1),
                   })
                 }
-              >
-                Next
-              </Button>
+              >{ui("Next")}</Button>
             </div>
           )}
         </>

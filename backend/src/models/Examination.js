@@ -3,6 +3,13 @@ export const localized = {
   en: { type: String, required: true },
   si: { type: String, default: "" },
 };
+export const localizedImages = new mongoose.Schema(
+  {
+    en: { type: String, default: "" },
+    si: { type: String, default: "" },
+  },
+  { _id: false },
+);
 const schema = new mongoose.Schema(
   {
     categoryAssignmentRevision: { type: Number, default: 0 },
@@ -11,6 +18,7 @@ const schema = new mongoose.Schema(
     shortDescription: localized,
     description: localized,
     coverImage: { type: String, default: "" },
+    coverImages: { type: localizedImages, default: undefined },
     languages: { type: [String], enum: ["en", "si"], default: ["en"] },
     featured: { type: Boolean, default: false },
     displayOrder: { type: Number, default: 0 },

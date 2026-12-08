@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 const paperId = "507f1f77bcf86cd799439011";
 const attemptId = "607f1f77bcf86cd799439011";
+const questionText = "මුල් අංකය 2 නම් එයට 2 එකතු කරන්න.\nඅවසාන අගය කීයද?";
 const config = {
   mode: "mixed",
   allowBack: true,
@@ -51,6 +52,7 @@ test("admin builds and publishes a paper; candidate completes, refreshes and rev
             _id: paperId,
             title: { en: "Original aptitude practice", si: "" },
             durationMinutes: 30,
+            language: "si",
           },
           config,
           questions,
@@ -174,9 +176,7 @@ test("admin builds and publishes a paper; candidate completes, refreshes and rev
     .getByRole("button", { name: "Question builder", exact: true })
     .click();
   await page.getByRole("button", { name: "Add MCQ", exact: true }).click();
-  await page
-    .getByLabel("Question text", { exact: true })
-    .fill("What is 2 + 2?");
+  await page.getByLabel("Question text", { exact: true }).fill(questionText);
   await page.getByLabel("Option 1 text", { exact: true }).fill("4");
   await page.getByLabel("Option 2 text", { exact: true }).fill("5");
   await page.getByLabel("Option 1 correct", { exact: true }).check();
@@ -185,6 +185,15 @@ test("admin builds and publishes a paper; candidate completes, refreshes and rev
   await page
     .getByRole("button", { name: "Preview & publish", exact: true })
     .click();
+  for (const width of [320, 375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `preview overflow at ${width}`,
+    ).toBe(true);
+  }
   await page.screenshot({
     path: "test-results/paper-builder-preview.png",
     fullPage: true,
@@ -214,7 +223,10 @@ test("admin builds and publishes a paper; candidate completes, refreshes and rev
     .getByRole("button", { name: "Start examination", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "What is 2 + 2?", exact: true }),
+    page.getByRole("heading", {
+      name: questionText.replace("\n", " "),
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole("radio").first().check();
   await expect(page.getByRole("status")).toContainText("Saved");
@@ -235,7 +247,21 @@ test("admin builds and publishes a paper; candidate completes, refreshes and rev
       ),
       `exam overflow at ${width}`,
     ).toBe(true);
+    expect(
+      await page
+        .locator(".exam-question h1")
+        .evaluate(
+          (node) =>
+            parseFloat(getComputedStyle(node).wordSpacing) /
+            parseFloat(getComputedStyle(node).fontSize),
+        ),
+    ).toBeCloseTo(0.04, 2);
   }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "test-results/sinhala-exam-mobile.png",
+    fullPage: true,
+  });
   await page
     .getByRole("button", { name: "Finish examination", exact: true })
     .click();
@@ -249,6 +275,16 @@ test("admin builds and publishes a paper; candidate completes, refreshes and rev
   await expect(
     page.getByText("Accepted answer", { exact: true }),
   ).toBeVisible();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `review overflow at ${width}`,
+    ).toBe(true);
+    await expect(page.locator(".review-card")).toHaveAttribute("lang", "si");
+  }
   await page.screenshot({
     path: "test-results/examination-result.png",
     fullPage: true,

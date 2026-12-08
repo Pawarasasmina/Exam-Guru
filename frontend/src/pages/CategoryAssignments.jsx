@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ async function loadAll(path, params = {}) {
   return items;
 }
 function Selection({ exam, categories, onDirty }) {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
   const client = useQueryClient();
@@ -88,7 +90,7 @@ function Selection({ exam, categories, onDirty }) {
         <div className="error-box" role="alert">
           {errorMessage(assignment.error)}
           <Button variant="secondary" onClick={() => assignment.refetch()}>
-            {si ? "නැවත උත්සාහ කරන්න" : "Retry"}
+            {si ? "නැවත උත්සාහ කරන්න" : ui("Retry")}
           </Button>
         </div>
       ) : (
@@ -178,6 +180,7 @@ function Selection({ exam, categories, onDirty }) {
   );
 }
 export default function CategoryAssignments() {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
   const [params] = useSearchParams();
@@ -222,7 +225,7 @@ export default function CategoryAssignments() {
               categories.refetch();
             }}
           >
-            {si ? "නැවත උත්සාහ කරන්න" : "Retry"}
+            {si ? "නැවත උත්සාහ කරන්න" : ui("Retry")}
           </Button>
         </div>
       ) : exams.isPending || categories.isPending ? (

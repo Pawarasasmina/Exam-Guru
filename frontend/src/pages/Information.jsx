@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { usePageMetadata } from "../hooks/usePageMetadata";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -23,6 +24,7 @@ const defaults = {
   ],
 };
 export default function Information({ section }) {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   const query = useQuery({
     queryKey: ["public-settings"],
@@ -46,16 +48,13 @@ export default function Information({ section }) {
         paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
       )}
       {query.data?.contactEmail && (
-        <p>
-          Contact:{" "}
+        <p>{ui("Contact:")}{" "}
           <a href={`mailto:${query.data.contactEmail}`}>
             {query.data.contactEmail}
           </a>
         </p>
       )}
-      <Link className="button secondary" to="/examinations">
-        Explore examinations
-      </Link>
+      <Link className="button secondary" to="/examinations">{ui("Explore examinations")}</Link>
     </section>
   );
 }

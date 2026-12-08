@@ -8,6 +8,7 @@ import { HttpError } from "../utils/errors.js";
 import { nicknameInput } from "../validators/examination.js";
 import { objectId } from "../validators/content.js";
 import { z } from "zod";
+import { claimNickname, ensureNicknameScope } from "./nicknames.js";
 const startInput = z
   .object({
     nickname: nicknameInput,
@@ -157,6 +158,8 @@ export function attemptView(attempt, version, attemptCount = null) {
 export async function startAttempt(paperId, guest, body, collisionRetries = 0) {
   const data = startInput.parse(body);
   const { paper, version } = await publicPaper(paperId);
+  if (version.snapshot.config.leaderboard && data.consent)
+    await ensureNicknameScope(version._id);
   const outcome = await mongoose.connection
     .transaction(async (session) => {
       const now = new Date();
@@ -196,6 +199,8 @@ export async function startAttempt(paperId, guest, body, collisionRetries = 0) {
         ]),
       );
       const durationSeconds = version.snapshot.durationSeconds;
+      if (config.leaderboard && data.consent)
+        await claimNickname(version._id, data.nickname, guest, session);
       const [attempt] = await Attempt.create(
         [
           {

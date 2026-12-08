@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -14,6 +15,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api, errorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
+import ImageUpload from "../components/admin/ImageUpload";
 const empty = () => ({
   title: { en: "", si: "" },
   slug: "",
@@ -26,6 +28,7 @@ const empty = () => ({
   status: "draft",
 });
 export default function ContentManager({ kind = "examinations" }) {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
   const client = useQueryClient();
@@ -93,6 +96,7 @@ export default function ContentManager({ kind = "examinations" }) {
   const [query, setQuery] = useState("");
   const [formOpen, setFormOpen] = useState(params.get("create") === "1");
   const [validation, setValidation] = useState("");
+  const [imageBusy, setImageBusy] = useState(false);
   const content = useQuery({
     queryKey: ["admin-content", kind, page, query, status, parentFilter],
     queryFn: async () =>
@@ -143,6 +147,8 @@ export default function ContentManager({ kind = "examinations" }) {
       client.invalidateQueries({ queryKey: ["admin-content"] });
       client.invalidateQueries({ queryKey: ["parent-exams"] });
       client.invalidateQueries({ queryKey: ["discovery"] });
+      client.invalidateQueries({ queryKey: ["home-examinations"] });
+      client.invalidateQueries({ queryKey: ["examination"] });
       client.invalidateQueries({ queryKey: ["admin-library"] });
       client.invalidateQueries({ queryKey: ["assignment-category-library"] });
       client.invalidateQueries({ queryKey: ["paper-parent-categories"] });
@@ -166,6 +172,9 @@ export default function ContentManager({ kind = "examinations" }) {
         slug,
         description,
         coverImage,
+        ...(!isPaper
+          ? { coverImages: item.coverImages || { en: "", si: "" } }
+          : {}),
         displayOrder,
         status: isPaper && status === "published" ? "draft" : status,
         ...(kind === "examinations"
@@ -231,6 +240,7 @@ export default function ContentManager({ kind = "examinations" }) {
             {language === "en" ? "English" : "සිංහල"}
             {key === "title" ? (
               <input
+                lang={language}
                 required={language === "en"}
                 maxLength={180}
                 value={draft[key][language]}
@@ -243,6 +253,7 @@ export default function ContentManager({ kind = "examinations" }) {
               />
             ) : (
               <textarea
+                lang={language}
                 required={language === "en"}
                 rows={3}
                 maxLength={key === "shortDescription" ? 500 : 10000}
@@ -301,7 +312,7 @@ export default function ContentManager({ kind = "examinations" }) {
             disabled={remove.isPending}
             onClick={() => deleteDialog.current.close()}
           >
-            {si ? "අවලංගු කරන්න" : "Cancel"}
+            {si ? "අවලංගු කරන්න" : ui("Cancel")}
           </Button>
           <Button
             className="danger-button"
@@ -359,6 +370,7 @@ export default function ContentManager({ kind = "examinations" }) {
           className="content-form"
           onSubmit={(e) => {
             e.preventDefault();
+            if (imageBusy) return;
             if (!draft.title.en.trim()) {
               setValidation("English title is required");
               return;
@@ -422,9 +434,7 @@ export default function ContentManager({ kind = "examinations" }) {
                 </p>
               )}
               {parents.data?.total > 50 && (
-                <p className="status-note">
-                  Refine the parent search to find other examinations.
-                </p>
+                <p className="status-note">{ui("Refine the parent search to find other examinations.")}</p>
               )}
               {parents.data?.total === 0 && !parentSearch && (
                 <p className="status-note">
@@ -500,9 +510,7 @@ export default function ContentManager({ kind = "examinations" }) {
             </>
           )}
           {localizedField("title", si ? "මාතෘකාව" : "Title")}
-          <label>
-            URL slug
-            <input
+          <label>{ui("URL slug")}<input
               required
               pattern="[a-z0-9]+(-[a-z0-9]+)*"
               minLength={2}
@@ -517,16 +525,62 @@ export default function ContentManager({ kind = "examinations" }) {
               si ? "කෙටි විස්තරය" : "Short description",
             )}
           {localizedField("description", si ? "විස්තරය" : "Description")}
-          <label>
-            {si ? "කවර රූපයේ HTTPS ලිපිනය" : "Cover image HTTPS URL"}
-            <input
-              type="url"
-              value={draft.coverImage}
-              onChange={(e) =>
-                setDraft({ ...draft, coverImage: e.target.value })
-              }
-            />
-          </label>
+          {!isPaper && (
+            <fieldset>
+              <legend>
+                {si ? "භාෂාව අනුව කවර රූප" : "Cover images by language"}
+              </legend>
+              <p className="field-hint">
+                {si
+                  ? "එක් එක් භාෂාව සඳහා රූපයක් එක් කරන්න. නැති විට පොදු රූපය භාවිත වේ."
+                  : "Add an English and a Sinhala image. If one is missing, the shared cover is used, then the other language’s image."}
+              </p>
+              {["en", "si"].map((language) => (
+                <ImageUpload
+                  key={language}
+                  label={
+                    language === "en"
+                      ? si
+                        ? "ඉංග්‍රීසි කවර රූපය"
+                        : "English cover image"
+                      : si
+                        ? "සිංහල කවර රූපය"
+                        : "Sinhala cover image"
+                  }
+                  cover
+                  value={draft.coverImages?.[language] || ""}
+                  onBusyChange={setImageBusy}
+                  onChange={(url) =>
+                    setDraft((current) => ({
+                      ...current,
+                      coverImages: {
+                        en: "",
+                        si: "",
+                        ...current.coverImages,
+                        [language]: url,
+                      },
+                    }))
+                  }
+                />
+              ))}
+            </fieldset>
+          )}
+          {!isPaper && (
+            <p className="field-hint">
+              {si
+                ? "පහත රූපය භාෂා දෙකටම පොදු විකල්ප රූපයයි."
+                : "The cover below is an optional shared fallback for both languages. Existing images are kept here."}
+            </p>
+          )}
+          <ImageUpload
+            label={si ? "කවර රූපය" : "Cover image"}
+            value={draft.coverImage}
+            cover
+            onBusyChange={setImageBusy}
+            onChange={(coverImage) =>
+              setDraft((current) => ({ ...current, coverImage }))
+            }
+          />
           <div className="form-row">
             <label>
               {si ? "තත්ත්වය" : "Publication status"}
@@ -534,9 +588,9 @@ export default function ContentManager({ kind = "examinations" }) {
                 value={draft.status}
                 onChange={(e) => setDraft({ ...draft, status: e.target.value })}
               >
-                <option value="draft">Draft</option>
-                {!isPaper && <option value="published">Published</option>}
-                <option value="archived">Archived</option>
+                <option value="draft">{ui("Draft")}</option>
+                {!isPaper && <option value="published">{ui("Published")}</option>}
+                <option value="archived">{ui("Archived")}</option>
               </select>
             </label>
             <label>
@@ -644,7 +698,7 @@ export default function ContentManager({ kind = "examinations" }) {
             </div>
           )}
           <div className="form-actions">
-            <Button disabled={save.isPending}>
+            <Button disabled={save.isPending || imageBusy}>
               {si ? "සුරකින්න" : "Save changes"}
             </Button>
             <Button
@@ -653,7 +707,7 @@ export default function ContentManager({ kind = "examinations" }) {
               disabled={save.isPending}
               onClick={close}
             >
-              {si ? "අවලංගු කරන්න" : "Cancel"}
+              {si ? "අවලංගු කරන්න" : ui("Cancel")}
             </Button>
           </div>
         </form>
@@ -720,7 +774,7 @@ export default function ContentManager({ kind = "examinations" }) {
                 {errorMessage(content.error)}
               </p>
               <Button onClick={() => content.refetch()}>
-                {si ? "නැවත උත්සාහ කරන්න" : "Retry"}
+                {si ? "නැවත උත්සාහ කරන්න" : ui("Retry")}
               </Button>
             </div>
           ) : (
@@ -730,8 +784,8 @@ export default function ContentManager({ kind = "examinations" }) {
                   <thead>
                     <tr>
                       <th>{si ? "මාතෘකාව" : "Title"}</th>
-                      <th>{si ? "තත්ත්වය" : "Status"}</th>
-                      <th>{si ? "ක්‍රියාව" : "Action"}</th>
+                      <th>{si ? "තත්ත්වය" : ui("Status")}</th>
+                      <th>{si ? "ක්‍රියාව" : ui("Action")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -819,9 +873,7 @@ export default function ContentManager({ kind = "examinations" }) {
                     disabled={page <= 1}
                     variant="secondary"
                     onClick={() => setPage(page - 1)}
-                  >
-                    Previous
-                  </Button>
+                  >{ui("Previous")}</Button>
                   <span>
                     {page} / {content.data.pages}
                   </span>
@@ -829,9 +881,7 @@ export default function ContentManager({ kind = "examinations" }) {
                     disabled={page >= content.data.pages}
                     variant="secondary"
                     onClick={() => setPage(page + 1)}
-                  >
-                    Next
-                  </Button>
+                  >{ui("Next")}</Button>
                 </div>
               )}
             </>

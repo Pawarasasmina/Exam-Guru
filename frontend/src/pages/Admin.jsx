@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { useState, useEffect, lazy } from "react";
 import {
   Link,
@@ -28,6 +29,7 @@ const schema = z.object({
   password: z.string().min(1, "Enter your password").max(128),
 });
 function Login() {
+  const ui = useUiText();
   const { t } = useTranslation();
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
@@ -64,7 +66,7 @@ function Login() {
           className="login-form"
           onSubmit={handleSubmit((v) => mutation.mutate(v))}
         >
-          <span className="eyebrow">EXAM GURU ADMIN</span>
+          <span className="eyebrow">{ui("EXAM GURU ADMIN")}</span>
           <h1>{t("login")}</h1>
           <p>{t("adminDescription")}</p>
           <label htmlFor="email">{t("email")}</label>
@@ -115,6 +117,7 @@ function Login() {
   );
 }
 export default function Admin() {
+  const ui = useUiText();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -179,9 +182,7 @@ export default function Admin() {
     session.data.role,
   );
   const restricted = (
-    <div className="admin-notice" role="alert">
-      You do not have permission to manage examination content.
-    </div>
+    <div className="admin-notice" role="alert">{ui("You do not have permission to manage examination content.")}</div>
   );
   return (
     <AdminLayout admin={session.data} canManage={canManage} logout={logout}>

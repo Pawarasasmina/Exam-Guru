@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { parseQuestionImport } from "../features/examination/import";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -34,6 +35,7 @@ const switchLabels = {
   leaderboard: "Enable consent-based leaderboard",
 };
 function BuilderEditor({ initial }) {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
   const client = useQueryClient();
@@ -185,16 +187,16 @@ function BuilderEditor({ initial }) {
         className="builder-back"
         to="/admin/papers"
         onClick={(e) => {
-          if (dirty && !window.confirm("Leave with unsaved changes?"))
+          if (dirty && !window.confirm(ui("Leave with unsaved changes?")))
             e.preventDefault();
         }}
       >
-        {si ? "ප්‍රශ්න පත්‍ර වෙත" : "Examination papers"}
+        {si ? "ප්‍රශ්න පත්‍ර වෙත" : ui("Examination papers")}
       </Link>
       <div className="workspace-heading">
         <div>
           <p className="eyebrow">
-            {si ? "ප්‍රශ්න පත්‍ර නිර්මාණය" : "PAPER BUILDER"}
+            {si ? "ප්‍රශ්න පත්‍ර නිර්මාණය" : ui("PAPER BUILDER")}
           </p>
           <h1>
             {initial.paper.title[i18n.language] || initial.paper.title.en}
@@ -202,7 +204,7 @@ function BuilderEditor({ initial }) {
           <p>
             {si
               ? "සැකසුම්, ප්‍රශ්න සහ ප්‍රකාශනය එකම අවකාශයක."
-              : "Build a thoughtful examination, from its rules to the final question."}
+              : ui("Build a thoughtful examination, from its rules to the final question.")}
           </p>
         </div>
         <Button
@@ -210,7 +212,7 @@ function BuilderEditor({ initial }) {
           onClick={() => save().catch(() => {})}
         >
           <Save size={16} />
-          {saving ? "Saving…" : "Save draft"}
+          {saving ? ui("Saving…") : ui("Save draft")}
         </Button>
       </div>
       <div className="builder-steps">
@@ -231,18 +233,16 @@ function BuilderEditor({ initial }) {
       </div>
       <div className="builder-status">
         <span>
-          {questions.length} questions ·{" "}
-          {questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0)} marks
-          · {initial.paper.durationMinutes} minutes
-        </span>
+          {questions.length}{ui(" questions ·")}{" "}
+          {questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0)}{ui(" marks · ")}{initial.paper.durationMinutes}{ui(" minutes")}</span>
         <span role="status">
           {saving
-            ? "Saving…"
+            ? ui("Saving…")
             : dirty
-              ? "Unsaved changes"
+              ? ui("Unsaved changes")
               : lastSaved
                 ? `Saved at ${lastSaved}`
-                : "Draft loaded"}
+                : ui("Draft loaded")}
         </span>
       </div>
       {error && (
@@ -252,32 +252,21 @@ function BuilderEditor({ initial }) {
       )}
       {publication && (
         <div className="save-success">
-          <Check size={17} />
-          Version {publication.number} published.{" "}
-          <Link to={`/papers/${initial.paper._id}`}>
-            View candidate instructions
-          </Link>
+          <Check size={17} />{ui("Version ")}{publication.number}{ui(" published.")}{" "}
+          <Link to={`/papers/${initial.paper._id}`}>{ui("View candidate instructions")}</Link>
         </div>
       )}
       {step === 0 && (
         <div className="content-form builder-form">
-          <h2>Examination rules</h2>
-          <p className="field-hint">
-            Paper title, category, language and duration are edited in the paper
-            details screen. Changes here are saved to the draft; existing
-            attempts retain their original version.
-          </p>
-          <label>
-            Question mode
-            <select
+          <h2>{ui("Examination rules")}</h2>
+          <p className="field-hint">{ui("Paper title, category, language and duration are edited in the paper details screen. Changes here are saved to the draft; existing attempts retain their original version.")}</p>
+          <label>{ui("Question mode")}<select
               value={config.mode}
               onChange={(e) => setConfig({ ...config, mode: e.target.value })}
             >
-              <option value="mixed">Mixed question types</option>
-              <option value="mcq">MCQ only</option>
-              <option value="short_answer">
-                Short / numerical answers only
-              </option>
+              <option value="mixed">{ui("Mixed question types")}</option>
+              <option value="mcq">{ui("MCQ only")}</option>
+              <option value="short_answer">{ui("Short / numerical answers only")}</option>
             </select>
           </label>
           <div className="builder-switches">
@@ -302,9 +291,7 @@ function BuilderEditor({ initial }) {
             ))}
           </div>
           <div className="form-row">
-            <label>
-              Pass percentage (empty means no pass/fail)
-              <input
+            <label>{ui("Pass percentage (empty means no pass/fail)")}<input
                 type="number"
                 min="0"
                 max="100"
@@ -318,9 +305,7 @@ function BuilderEditor({ initial }) {
                 }
               />
             </label>
-            <label>
-              Maximum attempts per guest (empty means unlimited)
-              <input
+            <label>{ui("Maximum attempts per guest (empty means unlimited)")}<input
                 type="number"
                 min="1"
                 max="1000"
@@ -334,9 +319,7 @@ function BuilderEditor({ initial }) {
                 }
               />
             </label>
-            <label>
-              Cooldown between attempts (minutes)
-              <input
+            <label>{ui("Cooldown between attempts (minutes)")}<input
                 type="number"
                 min="0"
                 max="525600"
@@ -351,9 +334,9 @@ function BuilderEditor({ initial }) {
             </label>
           </div>
           {["en", "si"].map((language) => (
-            <label key={language}>
-              Custom instructions · {language === "en" ? "English" : "සිංහල"}
+            <label key={language}>{ui("Custom instructions · ")}{language === "en" ? "English" : "සිංහල"}
               <textarea
+                lang={language}
                 rows={4}
                 value={config.instructions[language]}
                 onChange={(e) =>
@@ -368,42 +351,32 @@ function BuilderEditor({ initial }) {
               />
             </label>
           ))}
-          <Button onClick={() => setStep(1)}>Continue to questions</Button>
+          <Button onClick={() => setStep(1)}>{ui("Continue to questions")}</Button>
         </div>
       )}
       {step === 1 && (
         <>
           <div className="builder-question-toolbar">
             <Button onClick={() => setQuestions([...questions, newQuestion()])}>
-              <Plus size={16} />
-              Add MCQ
-            </Button>
+              <Plus size={16} />{ui("Add MCQ")}</Button>
             <Button
               variant="secondary"
               onClick={() =>
                 setQuestions([...questions, newQuestion("short_answer")])
               }
             >
-              <Plus size={16} />
-              Add short answer
-            </Button>
+              <Plus size={16} />{ui("Add short answer")}</Button>
             <Button
               variant="secondary"
               onClick={() => {
                 setBankOpen(true);
                 bankDialog.current.showModal();
               }}
-            >
-              Add from question bank
-            </Button>
+            >{ui("Add from question bank")}</Button>
             <button className="text-link" onClick={() => file.current.click()}>
-              <Upload size={15} />
-              Import JSON
-            </button>
+              <Upload size={15} />{ui("Import JSON")}</button>
             <button className="text-link" onClick={download}>
-              <Download size={15} />
-              Template
-            </button>
+              <Download size={15} />{ui("Template")}</button>
             <input
               type="file"
               ref={file}
@@ -416,11 +389,8 @@ function BuilderEditor({ initial }) {
             {!questions.length && (
               <div className="manager-empty">
                 <ListChecks size={35} />
-                <h2>Your paper starts with a good question.</h2>
-                <p>
-                  Add a question above, or import an original question
-                  collection.
-                </p>
+                <h2>{ui("Your paper starts with a good question.")}</h2>
+                <p>{ui("Add a question above, or import an original question collection.")}</p>
               </div>
             )}
             {questions.map((q, index) => (
@@ -432,7 +402,7 @@ function BuilderEditor({ initial }) {
                 si={si}
                 onChange={(value) => changeQuestion(index, value)}
                 onDelete={() => {
-                  if (window.confirm("Remove this draft question?"))
+                  if (window.confirm(ui("Remove this draft question?")))
                     setQuestions(questions.filter((_, i) => i !== index));
                 }}
                 onDuplicate={() => {
@@ -463,25 +433,22 @@ function BuilderEditor({ initial }) {
         aria-label="Choose from question bank"
         onClose={() => setBankOpen(false)}
       >
-        <h2>Add a question snapshot</h2>
-        <p className="field-hint">
-          Edits to the bank will not change questions already copied into this
-          draft.
-        </p>
+        <h2>{ui("Add a question snapshot")}</h2>
+        <p className="field-hint">{ui("Edits to the bank will not change questions already copied into this draft.")}</p>
         <input
-          aria-label="Search bank questions"
-          placeholder="Find a bank question?"
+          aria-label={ui("Search bank questions")}
+          placeholder={ui("Find a bank question?")}
           value={bankSearch}
           onChange={(e) => setBankSearch(e.target.value)}
         />
         {bank.isPending ? (
-          <p>Loading?</p>
+          <p>{ui("Loading?")}</p>
         ) : bank.isError ? (
           <p className="error-box">{errorMessage(bank.error)}</p>
         ) : (
           bank.data.items.map((item) => (
-            <article key={item._id}>
-              <p>{item.question.text || "Untitled question"}</p>
+            <article key={item._id} lang={item.language}>
+              <p>{item.question.text || ui("Untitled question")}</p>
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -494,70 +461,60 @@ function BuilderEditor({ initial }) {
                   ]);
                   bankDialog.current.close();
                 }}
-              >
-                Add to paper
-              </Button>
+              >{ui("Add to paper")}</Button>
             </article>
           ))
         )}
         {bank.data?.total > 50 && (
-          <p className="field-hint">
-            Refine the search to find more bank questions.
-          </p>
+          <p className="field-hint">{ui("Refine the search to find more bank questions.")}</p>
         )}
-        <Button variant="secondary" onClick={() => bankDialog.current.close()}>
-          Close
-        </Button>
+        <Button variant="secondary" onClick={() => bankDialog.current.close()}>{ui("Close")}</Button>
       </dialog>
       {step === 2 && (
         <div className="builder-preview">
           <div className="publish-panel">
             <FileCheck2 size={31} />
             <div>
-              <h2>Ready for candidates?</h2>
-              <p>
-                Publishing validates every question and creates an immutable
-                version. Future edits will never change previous attempts or
-                their results.
-              </p>
+              <h2>{ui("Ready for candidates?")}</h2>
+              <p>{ui("Publishing validates every question and creates an immutable version. Future edits will never change previous attempts or their results.")}</p>
             </div>
             <Button
               disabled={saving || publishing || !questions.length}
               onClick={publish}
             >
-              {publishing ? "Publishing…" : "Publish examination"}
+              {publishing ? ui("Publishing…") : ui("Publish examination")}
             </Button>
           </div>
           {questions.map((q, index) => (
-            <article className="preview-question" key={q.id}>
-              <span className="eyebrow">
-                QUESTION {index + 1} · {q.marks} MARKS
-              </span>
-              <h3>{q.text || "Question text is missing"}</h3>
+            <article
+              className="preview-question"
+              key={q.id}
+              lang={initial.paper.language}
+            >
+              <span className="eyebrow">{ui("QUESTION ")}{index + 1} · {q.marks}{ui(" MARKS")}</span>
+              <h3>{q.text || ui("Question text is missing")}</h3>
               {q.imageUrl && (
-                <img src={q.imageUrl} alt="Question illustration" />
+                <img src={q.imageUrl} alt={ui("Question illustration")} />
               )}
               {q.options.map((option) => (
                 <div
                   key={option.id}
                   className={`preview-option ${q.correctOptionIds.includes(option.id) ? "correct" : ""}`}
                 >
-                  {option.text || "Option text is missing"}
+                  {option.text || ui("Option text is missing")}
                   {q.correctOptionIds.includes(option.id) && (
                     <Check size={16} />
                   )}
                 </div>
               ))}
               {q.type === "short_answer" && (
-                <p>
-                  Accepted:{" "}
+                <p>{ui("Accepted:")}{" "}
                   {q.acceptedAnswers.join(" / ") ||
-                    "No accepted answers configured"}
+                    ui("No accepted answers configured")}
                 </p>
               )}
               {q.type === "numerical" && (
-                <p>
-                  Correct value: {q.acceptedValue ?? "Missing"} ± {q.tolerance}
+                <p>{ui("Correct value: ")}{q.acceptedValue ?? ui("Missing")} ± {q.tolerance}
                 </p>
               )}
               <p>{q.explanation}</p>
@@ -569,18 +526,19 @@ function BuilderEditor({ initial }) {
   );
 }
 export default function PaperBuilder() {
+  const ui = useUiText();
   const { id } = useParams();
   const query = useQuery({
     queryKey: ["paper-builder", id],
     queryFn: async () => (await api.get(`/admin/papers/${id}/builder`)).data,
     refetchOnWindowFocus: false,
   });
-  if (query.isPending) return <p role="status">Loading paper builder…</p>;
+  if (query.isPending) return <p role="status">{ui("Loading paper builder…")}</p>;
   if (query.isError)
     return (
       <div className="error-box" role="alert">
         {errorMessage(query.error)}
-        <Button onClick={() => query.refetch()}>Retry</Button>
+        <Button onClick={() => query.refetch()}>{ui("Retry")}</Button>
       </div>
     );
   return <BuilderEditor key={id} initial={query.data} />;

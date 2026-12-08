@@ -1,13 +1,15 @@
+import { useUiText } from "../locales/ui";
 import { usePageMetadata } from "../hooks/usePageMetadata";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen, Search, ArrowUpRight } from "lucide-react";
 import { api, errorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
 import ExamCover from "../components/public/ExamCover";
 export default function Discovery() {
+  const ui = useUiText();
   const { slug } = useParams();
   const { i18n, t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -39,18 +41,22 @@ export default function Discovery() {
   const error = exam.error || list.error;
   usePageMetadata(local(exam.data?.title) || t("examinations"));
   return (
-    <section className="container section">
+    <section className="container section browse-page image-browse-page">
       <div className="breadcrumbs">
         <Link to="/">{t("home")}</Link> /{" "}
         <Link to="/examinations">{t("examinations")}</Link>
         {slug && ` / ${local(exam.data?.title)}`}
       </div>
-      <p className="eyebrow">EXAM GURU</p>
       <h1 className="page-title">
         {slug ? local(exam.data?.title) : t("examinations")}
       </h1>
       {exam.data && (
-        <p className="discovery-description">{local(exam.data.description)}</p>
+        <details className="browse-description">
+          <summary>{si ? "විභාගය ගැන" : "About this examination"}</summary>
+          <p className="discovery-description">
+            {local(exam.data.description)}
+          </p>
+        </details>
       )}
       <form
         className="search-form"
@@ -96,6 +102,7 @@ export default function Discovery() {
               <article className="content-card" key={item._id}>
                 <ExamCover
                   image={item.coverImage}
+                  images={item.coverImages}
                   title={item.title?.en || local(item.title)}
                   index={index}
                 />
@@ -104,17 +111,31 @@ export default function Discovery() {
                   <p>{local(item.shortDescription || item.description)}</p>
                   {slug ? (
                     <Link
-                      className="button secondary"
+                      className="button secondary discovery-card-action"
+                      aria-label={`${si ? "ප්‍රශ්න පත්‍ර බලන්න" : "Explore papers"}: ${local(item.title)}`}
                       to={`/examinations/${slug}/categories/${item._id}`}
                     >
-                      {si ? "ප්‍රශ්න පත්‍ර බලන්න" : "Explore papers"}
+                      <span className="discovery-action-desktop">
+                        {si ? "ප්‍රශ්න පත්‍ර බලන්න" : "Explore papers"}
+                      </span>
+                      <span className="discovery-action-mobile">
+                        {si ? "ප්‍රශ්න පත්‍ර" : "Papers"}
+                      </span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
                     </Link>
                   ) : (
                     <Link
-                      className="button secondary"
+                      className="button secondary discovery-card-action"
+                      aria-label={`${si ? "කාණ්ඩ බලන්න" : "Explore categories"}: ${local(item.title)}`}
                       to={`/examinations/${item.slug}`}
                     >
-                      {si ? "කාණ්ඩ බලන්න" : "Explore categories"}
+                      <span className="discovery-action-desktop">
+                        {si ? "කාණ්ඩ බලන්න" : "Explore categories"}
+                      </span>
+                      <span className="discovery-action-mobile">
+                        {si ? "කාණ්ඩ" : "Categories"}
+                      </span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
                     </Link>
                   )}
                 </div>
@@ -144,7 +165,7 @@ export default function Discovery() {
                   })
                 }
               >
-                {si ? "පෙර" : "Previous"}
+                {si ? "පෙර" : ui("Previous")}
               </Button>
               <span>
                 {page} / {list.data.pages}
@@ -159,7 +180,7 @@ export default function Discovery() {
                   })
                 }
               >
-                {si ? "ඊළඟ" : "Next"}
+                {si ? "ඊළඟ" : ui("Next")}
               </Button>
             </div>
           )}

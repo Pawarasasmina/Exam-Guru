@@ -29,6 +29,10 @@ const common = {
 export const examinationInput = z
   .object({
     ...common,
+    coverImages: z
+      .object({ en: common.coverImage, si: common.coverImage })
+      .strict()
+      .optional(),
     shortDescription: localized(500),
     languages: z
       .array(z.enum(["en", "si"]))
@@ -41,6 +45,10 @@ export const examinationInput = z
 export const categoryInput = z
   .object({
     ...common,
+    coverImages: z
+      .object({ en: common.coverImage, si: common.coverImage })
+      .strict()
+      .optional(),
     examination: objectId.optional(),
     icon: text(40).default("book"),
   })

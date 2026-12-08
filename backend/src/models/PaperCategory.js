@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { localized } from "./Examination.js";
+import { localized, localizedImages } from "./Examination.js";
 const schema = new mongoose.Schema(
   {
     examination: {
@@ -16,6 +16,7 @@ const schema = new mongoose.Schema(
     description: localized,
     slug: { type: String, required: true },
     coverImage: { type: String, default: "" },
+    coverImages: { type: localizedImages, default: undefined },
     icon: { type: String, default: "book" },
     displayOrder: { type: Number, default: 0 },
     status: {

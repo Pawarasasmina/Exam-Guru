@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { usePageMetadata } from "../hooks/usePageMetadata";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,7 @@ import {
 import { motion as Motion } from "motion/react";
 import PublicHighlights from "../components/public/PublicHighlights";
 export default function Home() {
+  const ui = useUiText();
   usePageMetadata("Prepare smarter. Achieve more.");
   const { t } = useTranslation();
   return (
@@ -56,31 +58,31 @@ export default function Home() {
               <span className="mini-logo">
                 <GraduationCap />
               </span>
-              <span className="study-card-kicker">EXAM GURU / FIELD NOTES</span>
+              <span className="study-card-kicker">{ui("EXAM GURU / FIELD NOTES")}</span>
             </div>
             <div className="worksheet-title">
-              <span>PREPARATION, WITH PURPOSE</span>
-              <strong>Make every<br />practice count.</strong>
+              <span>{ui("PREPARATION, WITH PURPOSE")}</span>
+              <strong>{ui("Make every")}<br />{ui("practice count.")}</strong>
             </div>
             <div className="worksheet-list">
               <div>
                 <span>01</span>
-                <p>Choose your examination</p>
+                <p>{ui("Choose your examination")}</p>
                 <Check size={16} />
               </div>
               <div>
                 <span>02</span>
-                <p>Practice with focus</p>
+                <p>{ui("Practice with focus")}</p>
                 <Check size={16} />
               </div>
               <div>
                 <span>03</span>
-                <p>Learn from your results</p>
+                <p>{ui("Learn from your results")}</p>
                 <ArrowUpRight size={16} />
               </div>
             </div>
             <div className="art-baseline">
-              <span>Built for Sri Lankan candidates</span>
+              <span>{ui("Built for Sri Lankan candidates")}</span>
               <span>EN / සිං</span>
             </div>
           </div>
@@ -90,17 +92,13 @@ export default function Home() {
       <div className="principles">
         <div className="container">
           <span>
-            <BookOpen size={20} /> Sinhala & English
-          </span>
+            <BookOpen size={20} />{ui(" Sinhala & English")}</span>
           <span>
-            <Target size={20} /> Focused practice
-          </span>
+            <Target size={20} />{ui(" Focused practice")}</span>
           <span>
-            <ChartNoAxesCombined size={20} /> Meaningful feedback
-          </span>
+            <ChartNoAxesCombined size={20} />{ui(" Meaningful feedback")}</span>
           <span>
-            <GraduationCap size={20} /> Made for Sri Lanka
-          </span>
+            <GraduationCap size={20} />{ui(" Made for Sri Lanka")}</span>
         </div>
       </div>
       <section id="how" className="container section">

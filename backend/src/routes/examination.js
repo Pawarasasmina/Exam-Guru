@@ -3,6 +3,7 @@ import { Router } from "express";
 import { createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { rateLimit } from "express-rate-limit";
+import { nicknameAvailability } from "../services/nicknames.js";
 import { GuestSession, Attempt } from "../models/Attempt.js";
 import { PaperVersion } from "../models/PaperVersion.js";
 import { Paper } from "../models/Paper.js";
@@ -220,6 +221,30 @@ export function examinationRoutes(env, auth) {
       const { paper, version } = await publicPaper(req.params.id);
       res.json(paperSummary(paper, version));
     }),
+  );
+  router.post(
+    "/papers/:id/nickname-availability",
+    guest,
+    rateLimit({
+      windowMs: 60000,
+      limit: 30,
+      keyGenerator: (req) => String(req.guest._id),
+      standardHeaders: true,
+      legacyHeaders: false,
+      handler: (_req, res) =>
+        res
+          .status(429)
+          .json({
+            error: "Too many nickname checks. Please pause and try again.",
+          }),
+    }),
+    asyncRoute(async (req, res) =>
+      res
+        .set("Cache-Control", "no-store")
+        .json(
+          await nicknameAvailability(req.params.id, req.guest._id, req.body),
+        ),
+    ),
   );
   router.post(
     "/papers/:id/attempts",

@@ -13,6 +13,36 @@ const draft = {
   shortDescription: { en: "Teaching examination practice", si: "" },
 };
 describe("content input boundaries", () => {
+  it("accepts independent language covers without initializing them on legacy writes", () => {
+    const coverImages = {
+      en: "https://example.com/english.png",
+      si: "https://example.com/sinhala.png",
+    };
+    expect(
+      examinationInput.parse({ ...draft, coverImages }).coverImages,
+    ).toEqual(coverImages);
+    expect(
+      categoryInput.parse({
+        title: draft.title,
+        description: draft.description,
+        slug: draft.slug,
+        coverImages,
+      }).coverImages,
+    ).toEqual(coverImages);
+    expect(examinationInput.parse(draft)).not.toHaveProperty("coverImages");
+    expect(() =>
+      examinationInput.parse({
+        ...draft,
+        coverImages: { en: "http://example.com/image.png" },
+      }),
+    ).toThrow();
+    expect(() =>
+      examinationInput.parse({
+        ...draft,
+        coverImages: { fr: "https://example.com/image.png" },
+      }),
+    ).toThrow();
+  });
   it("accepts localized content and supplies safe draft defaults", () => {
     const parsed = examinationInput.parse(draft);
     expect(parsed.status).toBe("draft");
@@ -40,6 +70,41 @@ describe("content input boundaries", () => {
   });
 });
 describe("content services", () => {
+  it("preserves localized images when an older client updates ordinary content", async () => {
+    const coverImages = {
+      en: "https://example.com/en.png",
+      si: "https://example.com/si.png",
+    };
+    const document = {
+      coverImages,
+      coverImage: "https://example.com/shared.png",
+      save: vi.fn(async function () {
+        return this;
+      }),
+    };
+    const service = contentService({
+      exams: { findById: async () => document },
+    });
+    await service.update(
+      "examinations",
+      id,
+      { ...draft, coverImage: document.coverImage },
+      id,
+    );
+    expect(document.coverImages).toEqual(coverImages);
+    expect(document.coverImage).toBe("https://example.com/shared.png");
+    await service.update(
+      "examinations",
+      id,
+      {
+        ...draft,
+        coverImage: document.coverImage,
+        coverImages: { en: "", si: coverImages.si },
+      },
+      id,
+    );
+    expect(document.coverImages).toEqual({ en: "", si: coverImages.si });
+  });
   it("records the authenticated creator rather than accepting one from input", async () => {
     const exams = { create: vi.fn(async (value) => value) };
     const service = contentService({ exams });

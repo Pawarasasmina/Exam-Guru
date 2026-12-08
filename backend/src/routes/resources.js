@@ -165,7 +165,7 @@ export function resourceRoutes(auth) {
   router.get(
     "/admin/media",
     admin,
-    content,
+    requireRole("super_admin", "content_manager", "question_editor"),
     asyncRoute(async (req, res) => {
       const { page, limit } = listInput.parse(req.query);
       const [items, total] = await Promise.all([
@@ -200,7 +200,7 @@ export function resourceRoutes(auth) {
   router.post(
     "/admin/media",
     admin,
-    content,
+    requireRole("super_admin", "content_manager", "question_editor"),
     (req, res, next) =>
       upload.single("image")(req, res, (error) =>
         error

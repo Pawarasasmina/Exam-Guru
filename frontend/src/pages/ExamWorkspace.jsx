@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -28,12 +29,13 @@ export const clockText = (seconds) =>
     .toString()
     .padStart(2, "0")}`;
 function Review({ id }) {
+  const ui = useUiText();
   const [filter, setFilter] = useState("all");
   const query = useQuery({
     queryKey: ["answer-review", id],
     queryFn: async () => (await api.get(`/attempts/${id}/review`)).data,
   });
-  if (query.isPending) return <p role="status">Loading your answers…</p>;
+  if (query.isPending) return <p role="status">{ui("Loading your answers…")}</p>;
   if (query.isError)
     return (
       <p role="alert" className="error-box">
@@ -43,13 +45,13 @@ function Review({ id }) {
   return (
     <section className="answer-review">
       <div className="review-heading">
-        <h2>Your answer review</h2>
+        <h2>{ui("Your answer review")}</h2>
         <select
-          aria-label="Filter answer review"
+          aria-label={ui("Filter answer review")}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
-          <option value="all">All questions</option>
+          <option value="all">{ui("All questions")}</option>
           {["correct", "incorrect", "unanswered"].map((value) => (
             <option key={value}>{value}</option>
           ))}
@@ -58,19 +60,23 @@ function Review({ id }) {
       {query.data.review
         .filter((item) => filter === "all" || item.status === filter)
         .map((item, index) => (
-          <article className={`review-card ${item.status}`} key={item.id}>
+          <article
+            className={`review-card ${item.status}`}
+            key={item.id}
+            lang={/[\u0D80-\u0DFF]/u.test(item.text) ? "si" : undefined}
+          >
             <header>
-              <span>Question {query.data.order.indexOf(item.id) + 1}</span>
+              <span>{ui("Question ")}{query.data.order.indexOf(item.id) + 1}</span>
               <span className={`status-tag ${item.status}`}>
                 {item.status} · {item.awarded}/{item.marks}
               </span>
             </header>
             <h3>{item.text}</h3>
             {item.imageUrl && (
-              <img src={item.imageUrl} alt="Question illustration" />
+              <img src={item.imageUrl} alt={ui("Question illustration")} />
             )}
             <div className="review-answer">
-              <b>Your answer</b>
+              <b>{ui("Your answer")}</b>
               <p>
                 {Array.isArray(item.answer)
                   ? item.answer
@@ -79,13 +85,13 @@ function Review({ id }) {
                           item.options.find((option) => option.id === id)
                             ?.text || "Image option",
                       )
-                      .join(", ") || "No answer"
-                  : item.answer || "No answer"}
+                      .join(", ") || ui("No answer")
+                  : item.answer || ui("No answer")}
               </p>
             </div>
             {item.correctOptionIds && (
               <div className="review-correct">
-                <b>Accepted answer</b>
+                <b>{ui("Accepted answer")}</b>
                 <p>
                   {item.type.endsWith("mcq")
                     ? item.correctOptionIds
@@ -101,19 +107,20 @@ function Review({ id }) {
                 </p>
                 {item.explanation && (
                   <div>
-                    <b>Explanation / Reasoning</b>
+                    <b>{ui("Explanation / Reasoning")}</b>
                     <p style={{ whiteSpace: "pre-line" }}>{item.explanation}</p>
                   </div>
                 )}
               </div>
             )}
-            <span className="sr-only">Review item {index + 1}</span>
+            <span className="sr-only">{ui("Review item ")}{index + 1}</span>
           </article>
         ))}
     </section>
   );
 }
 function Result({ attempt }) {
+  const ui = useUiText();
   const { i18n } = useTranslation();
   const local = (value) => value?.[i18n.language] || value?.en;
   const [review, setReview] = useState(false);
@@ -139,11 +146,11 @@ function Result({ attempt }) {
         <span className="result-icon">
           <Trophy size={30} />
         </span>
-        <p className="eyebrow">PRACTICE COMPLETE</p>
+        <p className="eyebrow">{ui("PRACTICE COMPLETE")}</p>
         <h1>
           {i18n.language === "si"
             ? "ඔබේ ප්‍රතිඵල"
-            : "Every practice is progress."}
+            : ui("Every practice is progress.")}
         </h1>
         <p>
           {attempt.nickname} · {local(attempt.title)}
@@ -159,49 +166,48 @@ function Result({ attempt }) {
               <div>
                 <strong>{r.percentage}%</strong>
                 <span>
-                  {r.finalMarks} / {r.maximumMarks} marks
-                </span>
+                  {r.finalMarks} / {r.maximumMarks}{ui(" marks")}</span>
               </div>
             </div>
             <div className="score-details">
               <h2>
                 {r.passed === null
-                  ? "Your performance"
+                  ? ui("Your performance")
                   : r.passed
-                    ? "Pass threshold achieved"
-                    : "Keep building your confidence"}
+                    ? ui("Pass threshold achieved")
+                    : ui("Keep building your confidence")}
               </h2>
               <p>
                 {r.passed === null
-                  ? "Use your feedback to guide your next practice."
+                  ? ui("Use your feedback to guide your next practice.")
                   : `This paper uses a ${attempt.config.passPercentage}% pass threshold.`}
               </p>
               <div className="result-metrics">
                 <div>
                   <strong>{r.correct}</strong>
-                  <span>Correct</span>
+                  <span>{ui("Correct")}</span>
                 </div>
                 <div>
                   <strong>{r.incorrect}</strong>
-                  <span>Incorrect</span>
+                  <span>{ui("Incorrect")}</span>
                 </div>
                 <div>
                   <strong>{r.unanswered}</strong>
-                  <span>Unanswered</span>
+                  <span>{ui("Unanswered")}</span>
                 </div>
                 <div>
                   <strong>{r.accuracy}%</strong>
-                  <span>Accuracy</span>
+                  <span>{ui("Accuracy")}</span>
                 </div>
                 <div>
                   <strong>
                     {clockText(attempt.completionDurationSeconds)}
                   </strong>
-                  <span>Time used</span>
+                  <span>{ui("Time used")}</span>
                 </div>
                 <div>
                   <strong>{r.negativeMarks}</strong>
-                  <span>Marks deducted</span>
+                  <span>{ui("Marks deducted")}</span>
                 </div>
               </div>
             </div>
@@ -210,7 +216,7 @@ function Result({ attempt }) {
             {attempt.config.allowReview && (
               <Button onClick={() => setReview(!review)}>
                 <ListChecks size={17} />
-                {review ? "Hide review" : "Review answers"}
+                {review ? ui("Hide review") : ui("Review answers")}
               </Button>
             )}
             {attempt.config.leaderboard && (
@@ -218,14 +224,10 @@ function Result({ attempt }) {
                 className="button secondary"
                 to={`/leaderboards/${attempt.paper}?version=${attempt.version}`}
               >
-                <Trophy size={17} />
-                View leaderboard
-              </Link>
+                <Trophy size={17} />{ui("View leaderboard")}</Link>
             )}
             <Button variant="secondary" onClick={share}>
-              <Share2 size={17} />
-              Share result
-            </Button>
+              <Share2 size={17} />{ui("Share result")}</Button>
             <Link
               className="button secondary"
               aria-disabled={attempt.attemptsRemaining === 0}
@@ -236,31 +238,26 @@ function Result({ attempt }) {
             >
               <RefreshCw size={16} />
               {attempt.attemptsRemaining === 0
-                ? "Attempt limit reached"
-                : "Retry examination"}
+                ? ui("Attempt limit reached")
+                : ui("Retry examination")}
             </Link>
-            <Link className="text-link" to="/examinations">
-              Explore more papers
-            </Link>
+            <Link className="text-link" to="/examinations">{ui("Explore more papers")}</Link>
           </div>
           {shared && <p role="status">{shared}</p>}
           {review && <Review id={attempt.id} />}
         </>
       ) : (
         <section className="empty-state">
-          <h2>Your answers have been submitted.</h2>
-          <p>
-            The administrator has disabled result disclosure for this paper.
-          </p>
-          <Link className="button" to="/examinations">
-            Explore examinations
-          </Link>
+          <h2>{ui("Your answers have been submitted.")}</h2>
+          <p>{ui("The administrator has disabled result disclosure for this paper.")}</p>
+          <Link className="button" to="/examinations">{ui("Explore examinations")}</Link>
         </section>
       )}
     </main>
   );
 }
 export default function ExamWorkspace() {
+  const ui = useUiText();
   const { id } = useParams();
   const { i18n } = useTranslation();
   const si = i18n.language === "si";
@@ -283,6 +280,24 @@ export default function ExamWorkspace() {
   }));
   const finish = useRef(null);
   const navigatorDialog = useRef(null);
+  const questionHeading = useRef(null);
+  const previousQuestion = useRef(null);
+  useEffect(() => {
+    const questionId = attempt?.question?.id;
+    if (
+      questionId &&
+      previousQuestion.current &&
+      questionId !== previousQuestion.current
+    ) {
+      navigatorDialog.current?.close();
+      questionHeading.current?.focus({ preventScroll: true });
+      questionHeading.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+    }
+    previousQuestion.current = questionId;
+  }, [attempt?.question?.id]);
   const timeoutInFlight = useRef(false);
   const lastTimeoutRequest = useRef(0);
   useEffect(() => {
@@ -338,11 +353,11 @@ export default function ExamWorkspace() {
         {error ? (
           <div className="error-box" role="alert">
             {error}
-            <Button onClick={reload}>Retry</Button>
-            <Link to="/examinations">Return to examinations</Link>
+            <Button onClick={reload}>{ui("Retry")}</Button>
+            <Link to="/examinations">{ui("Return to examinations")}</Link>
           </div>
         ) : (
-          <p role="status">Recovering your examination…</p>
+          <p role="status">{ui("Recovering your examination…")}</p>
         )}
       </main>
     );
@@ -401,15 +416,15 @@ export default function ExamWorkspace() {
         })}
       </div>
       <div className="navigator-legend">
-        <span>✓ Answered</span>
-        <span>○ Unvisited</span>
-        <span>! Unanswered</span>
-        <span>⚑ Flagged</span>
+        <span>✓ {si ? "පිළිතුරු දී ඇත" : ui("Answered")}</span>
+        <span>○ {si ? "නොබැලූ" : "Unvisited"}</span>
+        <span>! {si ? "පිළිතුරු නොදුන්" : ui("Unanswered")}</span>
+        <span>⚑ {si ? "සලකුණු කළ" : ui("Flagged")}</span>
       </div>
       <p>
         {attempt.config.allowBack
-          ? "Return to questions using the permitted controls."
-          : "Previous questions stay locked. Flags do not unlock them."}
+          ? ui("Return to questions using the permitted controls.")
+          : ui("Previous questions stay locked. Flags do not unlock them.")}
       </p>
     </div>
   );
@@ -422,7 +437,9 @@ export default function ExamWorkspace() {
         </span>
         <div className={`compact-timer ${remaining < 60 ? "urgent" : ""}`}>
           <Clock3 size={18} />
-          <span role="timer">{clockText(remaining)}</span>
+          <span role="timer" aria-label={si ? "ඉතිරි කාලය" : "Time remaining"}>
+            {clockText(remaining)}
+          </span>
         </div>
         <Language />
       </header>
@@ -430,61 +447,87 @@ export default function ExamWorkspace() {
         <div className="exam-main">
           <div className="exam-context">
             <span className="eyebrow">
-              {si ? "කාල සීමා සහිත පුහුණුව" : "FOCUSED PRACTICE"}
+              {si
+                ? `පිළිතුරු දුන් ප්‍රශ්න ${answeredCount} / ${attempt.questionCount}`
+                : `${answeredCount} of ${attempt.questionCount} answered`}
             </span>
             <span
               className={`save-indicator ${online ? "" : "offline"}`}
               role="status"
             >
-              {saveState}
+              {si
+                ? {
+                    Saved: "සුරැකිණි",
+                    "Saving…": "සුරකිමින්…",
+                    Offline: "සම්බන්ධතාව නැත",
+                    "Save failed": "සුරැකීම අසාර්ථකයි",
+                  }[saveState] || saveState
+                : saveState}
             </span>
           </div>
+          <progress
+            className="exam-answer-progress"
+            aria-label={si ? "පිළිතුරු ප්‍රගතිය" : "Answer progress"}
+            max={attempt.questionCount}
+            value={answeredCount}
+          />
           {error && (
             <div className="error-box" role="alert">
               {error}
               <div className="form-actions">
-                <Button variant="secondary" onClick={reload}>
-                  Retry save & sync
-                </Button>
-                <Button variant="secondary" onClick={discardLocal}>
-                  Reload saved answers
-                </Button>
+                <Button variant="secondary" onClick={reload}>{ui("Retry save & sync")}</Button>
+                <Button variant="secondary" onClick={discardLocal}>{ui("Reload saved answers")}</Button>
               </div>
             </div>
           )}
           {!online && (
-            <p className="offline-note">
-              You are offline. Locally buffered answers cannot be guaranteed
-              after the deadline. The timer continues.
-            </p>
+            <p className="offline-note">{ui("You are offline. Locally buffered answers cannot be guaranteed after the deadline. The timer continues.")}</p>
           )}
           {remaining <= 300 && (
             <p className={`time-warning ${remaining <= 60 ? "urgent" : ""}`}>
               {remaining === 0
-                ? "Time is up. Finalizing saved answers…"
+                ? ui("Time is up. Finalizing saved answers…")
                 : `${remaining <= 60 ? "Less than one minute" : "Less than five minutes"} remaining.`}
             </p>
           )}
-          <article className="exam-question" key={q.id}>
+          <article
+            className="exam-question"
+            key={q.id}
+            lang={/[\u0D80-\u0DFF]/u.test(q.text) ? "si" : undefined}
+          >
             <div className="exam-question-top">
               <span>
-                QUESTION {attempt.current + 1} OF {attempt.questionCount}
+                {si ? "ප්‍රශ්නය" : ui("Question")} {attempt.current + 1} /{" "}
+                {attempt.questionCount}
               </span>
               <span>
-                {q.type.replaceAll("_", " ")} · {q.marks} marks
+                {q.marks} {si ? "ලකුණු" : ui("marks")}
               </span>
             </div>
-            <h1>{q.text}</h1>
+            <h1 ref={questionHeading} tabIndex={-1}>
+              {q.text ||
+                (si
+                  ? "රූපයේ ඇති ප්‍රශ්නයට පිළිතුරු දෙන්න."
+                  : "Answer the question shown in the image.")}
+            </h1>
             {q.imageUrl && (
               <img
                 className="question-image"
                 src={q.imageUrl}
-                alt="Question illustration"
+                alt={ui("Question illustration")}
               />
             )}
             {q.type.endsWith("mcq") ? (
               <fieldset className="exam-options">
-                <legend className="sr-only">Select your answer</legend>
+                <legend className="answer-instruction">
+                  {q.type === "single_mcq"
+                    ? si
+                      ? "එක් පිළිතුරක් තෝරන්න"
+                      : "Choose one answer"
+                    : si
+                      ? "ගැළපෙන සියලු පිළිතුරු තෝරන්න"
+                      : "Choose all answers that apply"}
+                </legend>
                 {q.options.map((option, index) => (
                   <label
                     className={`exam-option ${currentAnswer.includes(option.id) ? "selected" : ""}`}
@@ -508,7 +551,7 @@ export default function ExamWorkspace() {
                     <span className="option-letter">
                       {String.fromCharCode(65 + index)}
                     </span>
-                    <span>
+                    <span className="option-content">
                       {option.text}
                       {option.imageUrl && (
                         <img
@@ -517,15 +560,22 @@ export default function ExamWorkspace() {
                         />
                       )}
                     </span>
-                    {currentAnswer.includes(option.id) && <Check size={18} />}
+                    <span className="option-check" aria-hidden="true">
+                      {currentAnswer.includes(option.id) && <Check size={18} />}
+                    </span>
+                    {currentAnswer.includes(option.id) && (
+                      <span className="sr-only">
+                        {si ? "තෝරා ඇත" : "Selected"}
+                      </span>
+                    )}
                   </label>
                 ))}
               </fieldset>
             ) : (
               <label className="short-answer-label">
-                {si ? "ඔබේ පිළිතුර" : "Your answer"}
+                {si ? "ඔබේ පිළිතුර" : ui("Your answer")}
                 <textarea
-                  aria-label="Your answer"
+                  aria-label={ui("Your answer")}
                   disabled={disabled}
                   rows={q.type === "numerical" ? 2 : 4}
                   inputMode={q.type === "numerical" ? "decimal" : "text"}
@@ -534,9 +584,7 @@ export default function ExamWorkspace() {
                   onChange={(e) => answer(e.target.value)}
                 />
                 <small>
-                  {currentAnswer.length}/{q.maxLength} characters · saved
-                  automatically
-                </small>
+                  {currentAnswer.length}/{q.maxLength}{ui(" characters · saved automatically")}</small>
               </label>
             )}
             <div className="question-secondary-actions">
@@ -551,14 +599,20 @@ export default function ExamWorkspace() {
                   }
                 >
                   <Flag size={16} />
-                  {attempt.flags.includes(q.id) ? "Flagged" : "Flag question"}
+                  {attempt.flags.includes(q.id)
+                    ? si
+                      ? "සලකුණු කර ඇත"
+                      : ui("Flagged")
+                    : si
+                      ? "පසුව බැලීමට"
+                      : "Flag question"}
                 </button>
               )}
               <button
                 disabled={disabled || !hasAnswer(currentAnswer)}
                 onClick={() => answer(q.type.endsWith("mcq") ? [] : "")}
               >
-                Clear answer
+                {si ? "පිළිතුර මකන්න" : "Clear answer"}
               </button>
             </div>
           </article>
@@ -572,14 +626,14 @@ export default function ExamWorkspace() {
                 update({ navigateTo: attempt.current - 1 }).catch(() => {})
               }
             >
-              Previous
+              {si ? "පෙර" : ui("Previous")}
             </Button>
             <button
               className="mobile-navigator-button"
               onClick={() => navigatorDialog.current.showModal()}
             >
               <ListChecks size={18} />
-              Questions
+              {si ? "ප්‍රශ්න" : ui("Questions")}
             </button>
             {attempt.current < attempt.questionCount - 1 ? (
               <Button
@@ -591,55 +645,44 @@ export default function ExamWorkspace() {
                   update({ navigateTo: attempt.current + 1 }).catch(() => {})
                 }
               >
-                Next question
+                {si ? "ඊළඟ ප්‍රශ්නය" : "Next question"}
               </Button>
             ) : (
               <Button
                 disabled={disabled}
                 onClick={() => finish.current.showModal()}
               >
-                Finish examination
+                {si ? "අවසන් කරන්න" : "Finish examination"}
               </Button>
             )}
           </div>
-          <button
-            className="mobile-finish"
-            disabled={disabled}
-            onClick={() => finish.current.showModal()}
-          >
-            Submit & finish
-          </button>
         </div>
         <aside className="exam-sidebar">
           <div className={`timer-card ${remaining <= 60 ? "urgent" : ""}`}>
-            <span>TIME REMAINING</span>
+            <span>{ui("TIME REMAINING")}</span>
             <strong>{clockText(remaining)}</strong>
             <progress max={attempt.durationSeconds} value={remaining} />
           </div>
           <div className="progress-card">
             <div>
               <strong>{answeredCount}</strong>
-              <span>Answered</span>
+              <span>{ui("Answered")}</span>
             </div>
             <div>
               <strong>{attempt.questionCount - answeredCount}</strong>
-              <span>Remaining</span>
+              <span>{ui("Remaining")}</span>
             </div>
             <div>
               <strong>{attempt.flags.length}</strong>
-              <span>Flagged</span>
+              <span>{ui("Flagged")}</span>
             </div>
           </div>
           {navigator}
           <Button
             disabled={disabled}
             onClick={() => finish.current.showModal()}
-          >
-            Submit & finish
-          </Button>
-          <p className="exam-privacy">
-            Your private attempt is secured to this browser session.
-          </p>
+          >{ui("Submit & finish")}</Button>
+          <p className="exam-privacy">{ui("Your private attempt is secured to this browser session.")}</p>
         </aside>
       </main>
       <dialog
@@ -649,10 +692,19 @@ export default function ExamWorkspace() {
       >
         {navigator}
         <Button
+          disabled={disabled}
+          onClick={() => {
+            navigatorDialog.current.close();
+            finish.current.showModal();
+          }}
+        >
+          {si ? "පිළිතුරු භාර දෙන්න" : ui("Submit & finish")}
+        </Button>
+        <Button
           variant="secondary"
           onClick={() => navigatorDialog.current.close()}
         >
-          Close navigator
+          {si ? "වසන්න" : "Close navigator"}
         </Button>
       </dialog>
       <dialog
@@ -664,16 +716,16 @@ export default function ExamWorkspace() {
         }}
       >
         <Trophy size={31} />
-        <h2 id="finish-title">Ready to finish?</h2>
+        <h2 id="finish-title">
+          {si ? "අවසන් කිරීමට සූදානම්ද?" : "Ready to finish?"}
+        </h2>
         <p>
           You have answered <b>{answeredCount}</b> of{" "}
           <b>{attempt.questionCount}</b> questions.{" "}
           {attempt.questionCount - answeredCount} unanswered ·{" "}
           {attempt.flags.length} flagged · {clockText(remaining)} remaining.
         </p>
-        <p>
-          Saved answers will be marked. You cannot change them after submission.
-        </p>
+        <p>{ui("Saved answers will be marked. You cannot change them after submission.")}</p>
         {error && (
           <p className="error-box" role="alert">
             {error}
@@ -685,7 +737,7 @@ export default function ExamWorkspace() {
             disabled={busy}
             onClick={() => finish.current.close()}
           >
-            Continue examination
+            {si ? "විභාගය කරගෙන යන්න" : "Continue examination"}
           </Button>
           <Button
             disabled={busy}
@@ -695,7 +747,13 @@ export default function ExamWorkspace() {
                 .catch(() => {})
             }
           >
-            {busy ? "Submitting…" : "Confirm submission"}
+            {busy
+              ? si
+                ? "භාර දෙමින්…"
+                : "Submitting…"
+              : si
+                ? "භාරදීම තහවුරු කරන්න"
+                : "Confirm submission"}
           </Button>
         </div>
       </dialog>

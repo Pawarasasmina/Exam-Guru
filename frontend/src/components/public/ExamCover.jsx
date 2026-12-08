@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, Building2, Landmark, BookOpen } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const themes = [
   {
@@ -21,12 +22,23 @@ const themes = [
   },
 ];
 
-export default function ExamCover({ image, title, index = 0 }) {
+export default function ExamCover({ image, images, title, index = 0 }) {
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage === "si" ? "si" : "en";
+  const selectedImage = images?.[language] || image || images?.en || images?.si;
+  if (selectedImage)
+    return (
+      <img
+        className="uploaded-cover"
+        src={selectedImage}
+        alt={title}
+        loading="lazy"
+      />
+    );
   const theme = themes.find(({ pattern }) => pattern.test(title || ""));
   if (theme) {
     return <img src={theme.image} alt={title} loading="lazy" />;
   }
-  if (image) return <img src={image} alt={title} loading="lazy" />;
 
   const fallback = themes[index % themes.length];
   const Icon = fallback?.icon || BookOpen;

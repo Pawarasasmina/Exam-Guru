@@ -1,3 +1,4 @@
+import { useUiText } from "../../locales/ui";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
@@ -87,6 +88,7 @@ const navigation = [
   },
 ];
 export default function AdminLayout({ admin, canManage, logout, children }) {
+  const ui = useUiText();
   const { copy } = useAdminCopy();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -173,9 +175,7 @@ export default function AdminLayout({ admin, canManage, logout, children }) {
   );
   return (
     <div className={`workspace-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <a className="skip-link" href="#admin-main">
-        Skip to content
-      </a>
+      <a className="skip-link" href="#admin-main">{ui("Skip to content")}</a>
       <aside className="workspace-sidebar">{sidebar()}</aside>
       <dialog
         ref={dialog}

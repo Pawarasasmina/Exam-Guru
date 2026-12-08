@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import { api, errorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
 import { usePageMetadata } from "../hooks/usePageMetadata";
 export default function LeaderboardDirectory() {
+  const ui = useUiText();
   const [params, setParams] = useSearchParams();
   const { i18n } = useTranslation();
   const page = Number(params.get("page")) || 1;
@@ -21,14 +23,11 @@ export default function LeaderboardDirectory() {
       <h1 className="page-title">
         {i18n.language === "si"
           ? "ප්‍රශ්න පත්‍ර ශ්‍රේණිගත කිරීම්"
-          : "Paper leaderboards"}
+          : ui("Paper leaderboards")}
       </h1>
-      <p>
-        Compare eligible attempts on the same paper version. Participation is
-        always optional.
-      </p>
+      <p>{ui("Compare eligible attempts on the same paper version. Participation is always optional.")}</p>
       {query.isPending ? (
-        <p role="status">Loading leaderboards…</p>
+        <p role="status">{ui("Loading leaderboards…")}</p>
       ) : query.isError ? (
         <p role="alert" className="error-box">
           {errorMessage(query.error)}
@@ -47,25 +46,19 @@ export default function LeaderboardDirectory() {
                       paper.examinationTitle.en}
                   </p>
                   <h2>{paper.title[i18n.language] || paper.title.en}</h2>
-                  <p>
-                    Version {paper.versionNumber} · {paper.maximumMarks} marks
-                  </p>
+                  <p>{ui("Version ")}{paper.versionNumber} · {paper.maximumMarks}{ui(" marks")}</p>
                   <Link
                     className="button secondary"
                     to={`/leaderboards/${paper.id}`}
-                  >
-                    View leaderboard
-                  </Link>
+                  >{ui("View leaderboard")}</Link>
                 </div>
               </article>
             ))}
           </div>
           {!query.data.items.length && (
             <div className="empty-state">
-              <h2>No public leaderboards yet</h2>
-              <p>
-                Published papers with leaderboards enabled will appear here.
-              </p>
+              <h2>{ui("No public leaderboards yet")}</h2>
+              <p>{ui("Published papers with leaderboards enabled will appear here.")}</p>
             </div>
           )}
           {query.data.pages > 1 && (
@@ -73,18 +66,14 @@ export default function LeaderboardDirectory() {
               <Button
                 disabled={page <= 1}
                 onClick={() => setParams({ page: String(page - 1) })}
-              >
-                Previous
-              </Button>
+              >{ui("Previous")}</Button>
               <span>
                 {page}/{query.data.pages}
               </span>
               <Button
                 disabled={page >= query.data.pages}
                 onClick={() => setParams({ page: String(page + 1) })}
-              >
-                Next
-              </Button>
+              >{ui("Next")}</Button>
             </div>
           )}
         </>

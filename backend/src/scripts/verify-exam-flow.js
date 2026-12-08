@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import request from "supertest";
+import { v2 as cloudinary } from "cloudinary";
 import { parseEnv } from "../config/env.js";
 import { createApp } from "../app.js";
 import { Admin } from "../models/Admin.js";
@@ -31,6 +32,7 @@ const deadline = setTimeout(() => {
   process.exit(1);
 }, 90000);
 let connected = false;
+const uploadedMedia = [];
 try {
   const env = { ...parseEnv(process.env), NODE_ENV: "test" };
   const uri = new URL(process.env.VERIFY_MONGODB_URI || env.MONGODB_URI);
@@ -485,6 +487,47 @@ try {
   );
   assert.equal((await editorAgent.get("/api/v1/admin/settings")).status, 403);
   assert.equal((await editorAgent.get("/api/v1/admin/analytics")).status, 403);
+  assert.equal((await editorAgent.get("/api/v1/admin/media")).status, 200);
+  assert.equal((await write(request(app), "post", "/admin/media")).status, 401);
+  assert.equal(
+    (
+      await write(editorAgent, "post", "/admin/media").attach(
+        "image",
+        Buffer.from("invalid"),
+        { filename: "invalid.png", contentType: "image/png" },
+      )
+    ).status,
+    400,
+  );
+  if (process.env.VERIFY_CLOUDINARY_UPLOAD === "1") {
+    const uploaded = await write(editorAgent, "post", "/admin/media").attach(
+      "image",
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+        "base64",
+      ),
+      { filename: "verification.png", contentType: "image/png" },
+    );
+    if (uploaded.body.item?.publicId)
+      uploadedMedia.push(uploaded.body.item.publicId);
+    assert.equal(
+      uploaded.status,
+      201,
+      "Authenticated Cloudinary upload must succeed",
+    );
+    assert.match(uploaded.body.item.url, /^https:\/\//);
+    assert.equal(uploaded.body.item.width, 1);
+    assert.equal(uploaded.body.item.height, 1);
+    assert.equal(
+      await MediaAsset.countDocuments({
+        publicId: uploaded.body.item.publicId,
+      }),
+      1,
+    );
+    console.log(
+      "Cloudinary authenticated question-editor upload and media persistence verified.",
+    );
+  }
   assert.equal(
     (
       await write(
@@ -573,6 +616,19 @@ try {
   process.exitCode = 1;
 } finally {
   clearTimeout(deadline);
+  for (const publicId of uploadedMedia) {
+    try {
+      assert(publicId.startsWith("exam-guru/"));
+      const removed = await cloudinary.uploader.destroy(publicId, {
+        invalidate: true,
+      });
+      assert.equal(removed.result, "ok");
+      console.log("Temporary Cloudinary verification image removed.");
+    } catch {
+      console.error("Temporary Cloudinary verification image cleanup failed.");
+      process.exitCode = 1;
+    }
+  }
   if (connected) {
     if (
       mongoose.connection.name !== database ||

@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Layers3, FolderOpen, Files, Plus, BookOpen } from "lucide-react";
@@ -31,6 +32,7 @@ const sections = [
   },
 ];
 export default function AdminDashboard({ canManage }) {
+  const ui = useUiText();
   const { copy } = useAdminCopy();
   const library = useQuery({
     queryKey: ["admin-library"],
@@ -77,7 +79,7 @@ export default function AdminDashboard({ canManage }) {
             <div className="error-box" role="alert">
               {errorMessage(library.error)}{" "}
               <Button variant="secondary" onClick={() => library.refetch()}>
-                {copy("search") === "Search" ? "Retry" : "නැවත උත්සාහ කරන්න"}
+                {copy("search") === "Search" ? ui("Retry") : "නැවත උත්සාහ කරන්න"}
               </Button>
             </div>
           )}

@@ -12,6 +12,36 @@ afterEach(() => {
   i18n.changeLanguage("en");
 });
 describe("public foundation", () => {
+  it("switches cover artwork with the interface language and preserves shared fallbacks", () => {
+    const images = {
+      en: "https://example.com/en.png",
+      si: "https://example.com/si.png",
+    };
+    const { rerender } = render(
+      <ExamCover
+        title="Practice"
+        image="https://example.com/shared.png"
+        images={images}
+      />,
+    );
+    expect(screen.getByAltText("Practice")).toHaveAttribute("src", images.en);
+    render(<Language />);
+    fireEvent.click(screen.getByRole("button", { name: "Switch language" }));
+    expect(screen.getByAltText("Practice")).toHaveAttribute("src", images.si);
+    rerender(
+      <ExamCover
+        title="Practice"
+        image="https://example.com/shared.png"
+        images={{ en: images.en }}
+      />,
+    );
+    expect(screen.getByAltText("Practice")).toHaveAttribute(
+      "src",
+      "https://example.com/shared.png",
+    );
+    rerender(<ExamCover title="Practice" images={{ en: images.en }} />);
+    expect(screen.getByAltText("Practice")).toHaveAttribute("src", images.en);
+  });
   it("provides examination discovery navigation without candidate authentication", () => {
     render(
       <QueryClientProvider
@@ -54,17 +84,20 @@ describe("public foundation", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Exam Guru home" }).querySelector("img"))
-      .toHaveAttribute("src", "/examguru%20logo.jpeg");
+    expect(
+      screen.getByRole("link", { name: "Exam Guru home" }).querySelector("img"),
+    ).toHaveAttribute("src", "/examguru%20logo.jpeg");
     expect(screen.getByAltText("Banking Examinations")).toHaveAttribute(
       "src",
-      "/bank%20exam.jpeg",
+      "https://example.com/duplicate-cover.jpg",
     );
     expect(
       screen.getByAltText("Government Competitive Examinations"),
     ).toHaveAttribute("src", "/goverment%20exam.jpeg");
     expect(
-      screen.getByAltText("Sri Lanka Administrative Service (SLAS) Examination"),
+      screen.getByAltText(
+        "Sri Lanka Administrative Service (SLAS) Examination",
+      ),
     ).toHaveAttribute("src", "/slas%20exam.jpeg");
   });
 });

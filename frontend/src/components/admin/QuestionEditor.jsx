@@ -1,5 +1,7 @@
+import { useUiText } from "../../locales/ui";
 import { Plus, Trash2, Copy, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "../ui/Button";
+import ImageUpload from "./ImageUpload";
 export const newQuestion = (type = "single_mcq") => ({
   id: crypto.randomUUID(),
   type,
@@ -31,15 +33,19 @@ export default function QuestionEditor({
   onMove,
   si,
 }) {
+  const ui = useUiText();
   const set = (key, value) => onChange({ ...q, [key]: value });
   return (
-    <article className="question-editor">
+    <article
+      className="question-editor"
+      lang={/[\u0D80-\u0DFF]/u.test(q.text) ? "si" : undefined}
+    >
       <header>
         <span className="question-number">
           {String(index + 1).padStart(2, "0")}
         </span>
         <h3>
-          {si ? "ප්‍රශ්නය" : "Question"} {index + 1}
+          {si ? "ප්‍රශ්නය" : ui("Question")} {index + 1}
         </h3>
         <div className="question-tools">
           <button
@@ -82,14 +88,14 @@ export default function QuestionEditor({
         <label>
           {si ? "ප්‍රශ්න වර්ගය" : "Question type"}
           <select value={q.type} onChange={(e) => set("type", e.target.value)}>
-            <option value="single_mcq">Single-answer MCQ</option>
-            <option value="multiple_mcq">Multiple-answer MCQ</option>
-            <option value="short_answer">Short answer</option>
-            <option value="numerical">Numerical answer</option>
+            <option value="single_mcq">{ui("Single-answer MCQ")}</option>
+            <option value="multiple_mcq">{ui("Multiple-answer MCQ")}</option>
+            <option value="short_answer">{ui("Short answer")}</option>
+            <option value="numerical">{ui("Numerical answer")}</option>
           </select>
         </label>
         <label>
-          {si ? "ලකුණු" : "Marks"}
+          {si ? "ලකුණු" : ui("Marks")}
           <input
             type="number"
             min="0.01"
@@ -101,7 +107,7 @@ export default function QuestionEditor({
         </label>
       </div>
       <label>
-        {si ? "ප්‍රශ්න පෙළ" : "Question text"}
+        {si ? "ප්‍රශ්න පෙළ" : ui("Question text")}
         <textarea
           rows={3}
           value={q.text}
@@ -109,14 +115,11 @@ export default function QuestionEditor({
           onChange={(e) => set("text", e.target.value)}
         />
       </label>
-      <label>
-        {si ? "ප්‍රශ්න රූපයේ HTTPS ලිපිනය" : "Question image HTTPS URL (optional)"}
-        <input
-          type="url"
-          value={q.imageUrl}
-          onChange={(e) => set("imageUrl", e.target.value)}
-        />
-      </label>
+      <ImageUpload
+        label={si ? "ප්‍රශ්න රූපය (විකල්ප)" : "Question image (optional)"}
+        value={q.imageUrl}
+        onChange={(url) => set("imageUrl", url)}
+      />
       {q.type.endsWith("mcq") ? (
         <fieldset>
           <legend>
@@ -160,18 +163,18 @@ export default function QuestionEditor({
                     )
                   }
                 />
-                <input
-                  aria-label={`Option ${optionIndex + 1} image URL`}
-                  placeholder="Image HTTPS URL (optional)"
-                  type="url"
+                <ImageUpload
+                  label={
+                    si
+                      ? `විකල්ප ${optionIndex + 1} රූපය`
+                      : `Option ${optionIndex + 1} image`
+                  }
                   value={option.imageUrl}
-                  onChange={(e) =>
+                  onChange={(url) =>
                     set(
                       "options",
                       q.options.map((o) =>
-                        o.id === option.id
-                          ? { ...o, imageUrl: e.target.value }
-                          : o,
+                        o.id === option.id ? { ...o, imageUrl: url } : o,
                       ),
                     )
                   }
@@ -204,16 +207,12 @@ export default function QuestionEditor({
               ])
             }
           >
-            <Plus size={15} />
-            Add option
-          </Button>
+            <Plus size={15} />{ui("Add option")}</Button>
         </fieldset>
       ) : q.type === "short_answer" ? (
         <fieldset>
           <legend>{si ? "පිළිගත් පිළිතුරු" : "Accepted answers"}</legend>
-          <label>
-            One accepted answer per line
-            <textarea
+          <label>{ui("One accepted answer per line")}<textarea
               rows={4}
               value={q.acceptedAnswers.join("\n")}
               onChange={(e) =>
@@ -226,19 +225,12 @@ export default function QuestionEditor({
               type="checkbox"
               checked={q.caseSensitive}
               onChange={(e) => set("caseSensitive", e.target.checked)}
-            />
-            Case-sensitive matching
-          </label>
-          <p className="field-hint">
-            Whitespace and Unicode are normalized. Spelling alternatives must be
-            listed explicitly.
-          </p>
+            />{ui("Case-sensitive matching")}</label>
+          <p className="field-hint">{ui("Whitespace and Unicode are normalized. Spelling alternatives must be listed explicitly.")}</p>
         </fieldset>
       ) : (
         <div className="form-row">
-          <label>
-            Correct numerical value
-            <input
+          <label>{ui("Correct numerical value")}<input
               type="number"
               step="any"
               value={q.acceptedValue ?? ""}
@@ -250,9 +242,7 @@ export default function QuestionEditor({
               }
             />
           </label>
-          <label>
-            Tolerance
-            <input
+          <label>{ui("Tolerance")}<input
               type="number"
               min="0"
               step="any"
@@ -263,9 +253,7 @@ export default function QuestionEditor({
         </div>
       )}
       <div className="form-row">
-        <label>
-          Negative marks for an incorrect answer
-          <input
+        <label>{ui("Negative marks for an incorrect answer")}<input
             type="number"
             min="0"
             max="1000"
@@ -275,9 +263,7 @@ export default function QuestionEditor({
           />
         </label>
         {!q.type.endsWith("mcq") && (
-          <label>
-            Maximum answer length
-            <input
+          <label>{ui("Maximum answer length")}<input
               type="number"
               min="1"
               max="2000"

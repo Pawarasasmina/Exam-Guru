@@ -1,6 +1,8 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useUiText } from "../locales/ui";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Globe2 } from "lucide-react";
+import { Globe2, Menu, X } from "lucide-react";
 export function Brand() {
   return (
     <Link className="brand" to="/" aria-label="Exam Guru home">
@@ -22,12 +24,34 @@ export function Language() {
   );
 }
 export function PublicLayout() {
-  const { t } = useTranslation();
+  const ui = useUiText();
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const menu = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+  useEffect(() => {
+    menu.current?.close();
+  }, [location.pathname]);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const close = () => {
+      if (media.matches) menu.current?.close();
+    };
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, []);
+  const closeMenu = () => menu.current.close();
   return (
     <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+      <a className="skip-link" href="#main">{ui("Skip to content")}</a>
       <header className="header">
         <div className="container header-inner">
           <Brand />
@@ -38,11 +62,72 @@ export function PublicLayout() {
             <NavLink to="/about">{t("about")}</NavLink>
           </nav>
           <Language />
+          <button
+            className="public-menu-button"
+            type="button"
+            aria-label={i18n.language === "si" ? "මෙනුව විවෘත කරන්න" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="public-mobile-menu"
+            onClick={() => {
+              setMenuOpen(true);
+              menu.current.showModal();
+            }}
+          >
+            <Menu size={23} />
+          </button>
           <Link className="button nav-cta" to="/examinations">
             {t("explore")}
           </Link>
         </div>
       </header>
+      <dialog
+        ref={menu}
+        id="public-mobile-menu"
+        className="public-mobile-menu"
+        aria-labelledby="public-menu-title"
+        onClose={() => setMenuOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls = [
+            ...event.currentTarget.querySelectorAll("button, a[href]"),
+          ];
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
+      >
+        <div className="public-menu-heading">
+          <h2 id="public-menu-title">
+            {i18n.language === "si" ? "මෙනුව" : "Menu"}
+          </h2>
+          <button
+            type="button"
+            aria-label={i18n.language === "si" ? "මෙනුව වසන්න" : "Close menu"}
+            onClick={closeMenu}
+          >
+            <X size={23} />
+          </button>
+        </div>
+        <nav
+          aria-label="Mobile navigation"
+          onClick={(event) => {
+            if (event.target.closest("a")) closeMenu();
+          }}
+        >
+          <NavLink to="/" end>
+            {t("home")}
+          </NavLink>
+          <NavLink to="/examinations">{t("examinations")}</NavLink>
+          <NavLink to="/leaderboards">{t("leaderboards")}</NavLink>
+          <NavLink to="/about">{t("about")}</NavLink>
+        </nav>
+      </dialog>
       <main id="main">
         <Outlet />
       </main>
@@ -55,8 +140,8 @@ export function PublicLayout() {
           <div className="footer-links">
             <Link to="/about">{t("about")}</Link>
             <Link to="/examinations">{t("examinations")}</Link>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/terms">Terms</Link>
+            <Link to="/privacy">{ui("Privacy")}</Link>
+            <Link to="/terms">{ui("Terms")}</Link>
             <Link to="/admin">{t("login")}</Link>
           </div>
         </div>

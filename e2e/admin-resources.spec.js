@@ -21,13 +21,15 @@ test("supporting administration screens load real API shapes and expose useful e
         },
       });
     if (path.endsWith("/question-bank")) {
-      if (route.request().method() === "POST")
+      if (route.request().method() === "POST") {
         bank = [
           {
             _id: "607f1f77bcf86cd799439011",
             ...route.request().postDataJSON(),
           },
         ];
+        return route.fulfill({ status: 201, json: { item: bank[0] } });
+      }
       return route.fulfill({
         json: {
           items: bank,

@@ -1,3 +1,4 @@
+import { useUiText } from "../locales/ui";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
@@ -5,6 +6,7 @@ import { api, errorMessage } from "../services/api";
 import { clockText } from "./ExamWorkspace";
 import "../features/examination/examination.css";
 export default function Leaderboard() {
+  const ui = useUiText();
   const { id } = useParams();
   const [params] = useSearchParams();
   const query = useQuery({
@@ -22,14 +24,11 @@ export default function Leaderboard() {
   });
   return (
     <section className="container section leaderboard-page">
-      <p className="eyebrow">EXAM GURU LEADERBOARD</p>
-      <h1 className="page-title">Practice. Progress. Rise.</h1>
-      <p>
-        Top ten eligible results for the same published paper version. Only each
-        guest browser’s best consenting attempt is included.
-      </p>
+      <p className="eyebrow">{ui("EXAM GURU LEADERBOARD")}</p>
+      <h1 className="page-title">{ui("Practice. Progress. Rise.")}</h1>
+      <p>{ui("Top ten eligible results for the same published paper version. Only each guest browser’s best consenting attempt is included.")}</p>
       {query.isPending ? (
-        <p role="status">Loading leaderboard…</p>
+        <p role="status">{ui("Loading leaderboard…")}</p>
       ) : query.isError ? (
         <p role="alert" className="error-box">
           {errorMessage(query.error)}
@@ -37,8 +36,8 @@ export default function Leaderboard() {
       ) : !query.data.items.length ? (
         <div className="empty-state">
           <Trophy size={40} />
-          <h2>Be the first to set the pace.</h2>
-          <p>No eligible results have been submitted for this version.</p>
+          <h2>{ui("Be the first to set the pace.")}</h2>
+          <p>{ui("No eligible results have been submitted for this version.")}</p>
         </div>
       ) : (
         <>
@@ -62,11 +61,11 @@ export default function Leaderboard() {
             <table>
               <thead>
                 <tr>
-                  <th>Rank</th>
-                  <th>Nickname</th>
-                  <th>Marks</th>
-                  <th>Percentage</th>
-                  <th>Time</th>
+                  <th>{ui("Rank")}</th>
+                  <th>{ui("Nickname")}</th>
+                  <th>{ui("Marks")}</th>
+                  <th>{ui("Percentage")}</th>
+                  <th>{ui("Time")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -87,17 +86,11 @@ export default function Leaderboard() {
         </>
       )}
       {query.data?.ownRank && (
-        <p className="save-success">
-          Your best eligible attempt is ranked #{query.data.ownRank}.
+        <p className="save-success">{ui("Your best eligible attempt is ranked #")}{query.data.ownRank}.
         </p>
       )}
-      <Link className="button secondary" to={`/papers/${id}`}>
-        View examination
-      </Link>
-      <p className="field-hint">
-        Guest identities do not verify unique people. Exam Guru is an
-        independent preparation platform.
-      </p>
+      <Link className="button secondary" to={`/papers/${id}`}>{ui("View examination")}</Link>
+      <p className="field-hint">{ui("Guest identities do not verify unique people. Exam Guru is an independent preparation platform.")}</p>
     </section>
   );
 }
