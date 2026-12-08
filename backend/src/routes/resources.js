@@ -114,7 +114,7 @@ export function resourceRoutes(auth) {
         filter.language = z.enum(["en", "si"]).parse(req.query.language);
       const [items, total] = await Promise.all([
         BankQuestion.find(filter)
-          .sort({ createdAt: -1 })
+          .sort({ createdAt: -1, _id: -1 })
           .skip((page - 1) * limit)
           .limit(limit)
           .lean(),

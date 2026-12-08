@@ -93,3 +93,15 @@ Candidate review already requires a finalized, marked attempt and enabled result
 Validation: npm test passed (66 backend + 7 frontend); npm run lint and npm run build passed. The new import test exercised both user files, conversion counts, bilingual keys, approved corrections, retained reasoning, draft policies and unchanged source objects. This source-file check skips when the user-owned files are unavailable on another machine; existing active-attempt privacy tests also passed. No new browser or isolated database workflow run was required for this small review-label change; prior full workflow verification is recorded above.
 
 Read-only database duplicate check used autoIndex=false/autoCreate=false and did not run connection migrations: existing question bank had 0 entries. No database records were inserted/changed and original files were not edited. Review artifact: docs/import-reviews/slas-iq-100-review.json, with hashes and per-question validation results. Wording review items: 004 (permitted versus actual warehouse entry), Sinhala 005 (clarify neither activity), and 020 (compare against the preceding month shown). User decisions remain numeric matching versus literal short answers, default negativeMarks=0, and wording corrections. Preserve language-separated entries, source/topic/difficulty/provenance, and keep imports draft/editable. Gazette citation/official syllabus alignment was not independently verified. No application code changed; existing validators were executed directly rather than rerunning unrelated application tests.
+
+## Question bank line breaks and stable ordering — 2026-12-08
+
+Fixed saved question-bank card text to preserve newlines and wrap long content. Storage, paper preview, bank picker, candidate workspace and review already preserve question newlines; existing saved text needs no migration. Added an immutable _id tie-breaker to the bank's newest-created-first query so questions sharing a creation timestamp (including imported batches) keep their positions after edits. Paper edits already replace the question in its existing array position.
+
+Validation: npm test passed (66 backend and 10 frontend tests), npm run lint passed, and npm run build passed. No database or environment changes, publication or deployment. Browser verification was not run. Deployment of frontend and backend changes remains required for the hosted application; other documented release gaps remain outstanding.
+
+## Return to saved bank question — 2026-12-08
+
+After a successful question-bank save, refresh the list before closing the editor, then focus and immediately bring the saved card into view on the current page. This prevents returning at an unrelated scroll position after the editor disappears. Archived questions and cards removed by the current search are not targeted. No API, data or environment changes.
+
+Validation: npm.cmd --prefix frontend test passed (10 tests); npm.cmd run lint and npm.cmd run build passed. Used npm.cmd because PowerShell execution policy blocks npm.ps1. Browser verification was not run; deployed frontend still needs updating. Existing release gaps remain outstanding.

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ResponsiveContainer,
@@ -120,6 +120,8 @@ export function QuestionBank() {
   const [question, setQuestion] = useState(null);
   const [language, setLanguage] = useState("en");
   const [tags, setTags] = useState("");
+  const cards = useRef(new Map());
+  const returnToQuestion = useRef(null);
   const client = useQueryClient();
   const query = useQuery({
     queryKey: ["question-bank", page, search],
@@ -141,11 +143,23 @@ export function QuestionBank() {
           status,
         },
       ),
-    onSuccess: () => {
+    onSuccess: async (response, status) => {
+      await client.invalidateQueries({ queryKey: ["question-bank"] });
+      returnToQuestion.current = status === "draft" ? response.data.item._id : null;
       setQuestion(null);
-      client.invalidateQueries({ queryKey: ["question-bank"] });
     },
   });
+  useLayoutEffect(() => {
+    if (question || !returnToQuestion.current) return;
+    const card = cards.current.get(returnToQuestion.current);
+    if (!card) {
+      returnToQuestion.current = null;
+      return;
+    }
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ block: "center", behavior: "instant" });
+    returnToQuestion.current = null;
+  }, [question, query.data]);
   const begin = (item) => {
     save.reset();
     setEdit(item?._id || null);
@@ -238,7 +252,15 @@ export function QuestionBank() {
         <>
           <div className="bank-grid">
             {query.data.items.map((item) => (
-              <article className="resource-card bank-card" key={item._id}>
+              <article
+                className="resource-card bank-card"
+                key={item._id}
+                tabIndex={-1}
+                ref={(node) => {
+                  if (node) cards.current.set(item._id, node);
+                  else cards.current.delete(item._id);
+                }}
+              >
                 <span className="eyebrow">
                   {item.question.type.replaceAll("_", " ")} · {item.language} ·{" "}
                   {item.question.marks} marks

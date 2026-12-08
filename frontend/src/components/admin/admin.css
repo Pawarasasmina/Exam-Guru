@@ -1228,6 +1228,11 @@ html[lang="si"] .workspace-heading h1 {
   word-break: break-all;
   min-width: 200px;
 }
+.bank-card h2 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .bank-picker-dialog {
   margin: auto;
   border: 1px solid #e2e5ef;
